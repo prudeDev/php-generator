@@ -160,27 +160,3 @@ npm install
 ### CORS errors
 
 Verificar que el backend esté corriendo en el puerto 8000 y el frontend en el 5173.
-
-## 🚧 Roadmap
-
-### Próximas Características
-
-- [ ] Importar datos desde CSV/Excel
-- [ ] Editor en línea del código PHP
-- [ ] Historial de archivos generados
-- [ ] Plantillas personalizables
-- [ ] Sistema de usuarios
-- [ ] Dashboard de estadísticas
-- [ ] Exportar en múltiples formatos
-
-## 👥 Contribuir
-
-Este es un proyecto interno. Para reportar problemas o sugerencias, contacta al equipo de desarrollo.
-
-## 📄 Licencia
-
-Uso interno exclusivo para las editoriales ECORFAN, RINOE, PIREQA y MAVERIK.
-
----
-
-**Desarrollado con ❤️ para facilitar la publicación de revistas académicas**
