@@ -2,21 +2,25 @@ import React, { useState } from 'react';
 import { FaBook, FaArrowLeft, FaCheckCircle } from 'react-icons/fa';
 
 import SelectEditorial from './components/SelectEditorial';
+import SelectTipoPublicacion from './components/SelectTipoPublicacion';
 import FormRevista from './components/FormRevista';
 import FormArticulos from './components/FormArticulos';
+import FormHandbook from './components/FormHandbook';
 import VistaPrevia from './components/VistaPrevia';
 import { generarArchivoPHP } from './services/api';
 
 const PASOS = {
   EDITORIAL: 1,
-  REVISTA: 2,
-  ARTICULOS: 3,
-  VISTA_PREVIA: 4
+  TIPO_PUBLICACION: 2,
+  REVISTA: 3,
+  ARTICULOS: 4,
+  VISTA_PREVIA: 5
 };
 
 function App() {
   const [pasoActual, setPasoActual] = useState(PASOS.EDITORIAL);
   const [editorial, setEditorial] = useState('');
+  const [tipoPublicacion, setTipoPublicacion] = useState('');
   const [revista, setRevista] = useState({
     nombre: '',
     volumen: '',
@@ -26,6 +30,13 @@ function App() {
     ruta_base: '',
     url_regresar: '',
     nombre_base_pdf: ''
+  });
+  const [handbook, setHandbook] = useState({
+    titulo_handbook: '',
+    numero_tomo: '',
+    nombre_base_archivos: '',
+    articulos: [],
+    incluirCrossmarkPlumX: false
   });
   const [articulos, setArticulos] = useState([]);
   const [codigoPhp, setCodigoPhp] = useState('');
@@ -37,6 +48,28 @@ function App() {
     setEditorial(editorialSeleccionada);
   };
   
+  const handleConfirmarEditorial = () => {
+    if (editorial) {
+      // Si es ECORFAN, ir al paso de tipo de publicación
+      if (editorial === 'ECORFAN') {
+        setPasoActual(PASOS.TIPO_PUBLICACION);
+      } else {
+        // Para otras editoriales, ir directo a revista
+        setPasoActual(PASOS.REVISTA);
+      }
+    }
+  };
+  
+  const handleSelectTipoPublicacion = (tipo) => {
+    setTipoPublicacion(tipo);
+  };
+  
+  const handleConfirmarTipoPublicacion = () => {
+    if (tipoPublicacion) {
+      setPasoActual(PASOS.REVISTA);
+    }
+  };
+  
   const handleContinuarRevista = () => {
     setPasoActual(PASOS.ARTICULOS);
   };
@@ -45,16 +78,28 @@ function App() {
     setPasoActual(PASOS.VISTA_PREVIA);
   };
   
+  const handleContinuarHandbook = () => {
+    setPasoActual(PASOS.VISTA_PREVIA);
+  };
+  
   const handleGenerarArchivo = async () => {
     setCargando(true);
     setError('');
     
     try {
+      // Construir datos según el tipo de publicación
       const datos = {
         editorial,
-        revista,
-        articulos
+        tipoPublicacion
       };
+      
+      // Solo incluir los campos necesarios según el tipo
+      if (tipoPublicacion === 'HANDBOOKS') {
+        datos.handbook = handbook;
+      } else {
+        datos.revista = revista;
+        datos.articulos = articulos;
+      }
       
       const response = await generarArchivoPHP(datos);
       
@@ -80,6 +125,7 @@ function App() {
   
   const handleNuevoArchivo = () => {
     setEditorial('');
+    setTipoPublicacion('');
     setRevista({
       nombre: '',
       volumen: '',
@@ -90,6 +136,13 @@ function App() {
       url_regresar: '',
       nombre_base_pdf: ''
     });
+    setHandbook({
+      titulo_handbook: '',
+      numero_tomo: '',
+      nombre_base_archivos: '',
+      articulos: [],
+      incluirCrossmarkPlumX: false
+    });
     setArticulos([]);
     setCodigoPhp('');
     setNombreArchivo('');
@@ -97,17 +150,32 @@ function App() {
   };
   
   const getPorcentajeProgreso = () => {
-    return ((pasoActual - 1) / 3) * 100;
+    // Para Handbooks: 4 pasos (Editorial, Tipo, Handbook, Vista Previa)
+    // Para Journal ECORFAN: 5 pasos (Editorial, Tipo, Revista, Artículos, Vista Previa)
+    // Para otras editoriales: 4 pasos (Editorial, Revista, Artículos, Vista Previa)
+    let totalPasos = 3;
+    if (editorial === 'ECORFAN') {
+      totalPasos = tipoPublicacion === 'HANDBOOKS' ? 3 : 4;
+    }
+    return ((pasoActual - 1) / totalPasos) * 100;
   };
   
   const getNombrePaso = () => {
     switch (pasoActual) {
       case PASOS.EDITORIAL: return 'Seleccionar Editorial';
+      case PASOS.TIPO_PUBLICACION: return 'Tipo de Publicación';
       case PASOS.REVISTA: return 'Información de la Revista';
       case PASOS.ARTICULOS: return 'Agregar Artículos';
       case PASOS.VISTA_PREVIA: return 'Vista Previa y Descarga';
       default: return '';
     }
+  };
+  
+  const getTotalPasos = () => {
+    if (editorial === 'ECORFAN') {
+      return tipoPublicacion === 'HANDBOOKS' ? 4 : 5;
+    }
+    return 4;
   };
   
   return (
@@ -121,16 +189,13 @@ function App() {
               Generador de Archivos PHP
             </h1>
           </div>
-          <p className="text-white text-lg md:text-xl opacity-90">
-            Sistema para Revistas Académicas
-          </p>
         </div>
         
         {/* Barra de progreso */}
         <div className="glass rounded-xl p-6 mb-6">
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm font-semibold text-gray-700">
-              Paso {pasoActual} de 4: {getNombrePaso()}
+              Paso {pasoActual} de {getTotalPasos()}: {getNombrePaso()}
             </span>
             <span className="text-sm font-semibold text-gray-700">
               {Math.round(getPorcentajeProgreso())}%
@@ -146,33 +211,66 @@ function App() {
           
           {/* Indicadores de pasos */}
           <div className="flex justify-between mt-4">
-            {[1, 2, 3, 4].map((paso) => (
-              <div
-                key={paso}
-                className={`flex items-center space-x-2 ${
-                  paso <= pasoActual ? 'text-blue-600' : 'text-gray-400'
-                }`}
-              >
-                <div className={`
-                  w-8 h-8 rounded-full flex items-center justify-center font-bold
-                  ${paso < pasoActual 
-                    ? 'bg-green-500 text-white' 
-                    : paso === pasoActual 
-                      ? 'bg-blue-500 text-white' 
-                      : 'bg-gray-300 text-gray-600'}
-                `}>
-                  {paso < pasoActual ? <FaCheckCircle size={20} /> : paso}
+            {Array.from({ length: getTotalPasos() }, (_, i) => i + 1).map((paso) => {
+              let nombrePaso = '';
+              if (editorial === 'ECORFAN') {
+                if (tipoPublicacion === 'HANDBOOKS') {
+                  if (paso === 1) nombrePaso = 'Editorial';
+                  else if (paso === 2) nombrePaso = 'Tipo';
+                  else if (paso === 3) nombrePaso = 'Handbook';
+                  else if (paso === 4) nombrePaso = 'Generar';
+                } else {
+                  if (paso === 1) nombrePaso = 'Editorial';
+                  else if (paso === 2) nombrePaso = 'Tipo';
+                  else if (paso === 3) nombrePaso = 'Revista';
+                  else if (paso === 4) nombrePaso = 'Artículos';
+                  else if (paso === 5) nombrePaso = 'Generar';
+                }
+              } else {
+                if (paso === 1) nombrePaso = 'Editorial';
+                else if (paso === 2) nombrePaso = 'Revista';
+                else if (paso === 3) nombrePaso = 'Artículos';
+                else if (paso === 4) nombrePaso = 'Generar';
+              }
+              
+              return (
+                <div
+                  key={paso}
+                  className={`flex items-center space-x-2 ${
+                    paso <= pasoActual ? 'text-blue-600' : 'text-gray-400'
+                  }`}
+                >
+                  <div className={`
+                    w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs
+                    ${paso < pasoActual 
+                      ? 'bg-green-500 text-white' 
+                      : paso === pasoActual 
+                        ? 'bg-blue-500 text-white' 
+                        : 'bg-gray-300 text-gray-600'}
+                  `}>
+                    {paso < pasoActual ? <FaCheckCircle size={16} /> : paso}
+                  </div>
+                  <span className="hidden sm:block text-xs font-medium">
+                    {nombrePaso}
+                  </span>
                 </div>
-                <span className="hidden sm:block text-xs font-medium">
-                  {paso === 1 && 'Editorial'}
-                  {paso === 2 && 'Revista'}
-                  {paso === 3 && 'Artículos'}
-                  {paso === 4 && 'Generar'}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
+        
+        {/* Botón de navegación */}
+        {pasoActual > PASOS.EDITORIAL && !codigoPhp && (
+          <div className="mb-4">
+            <button
+              onClick={handleRegresar}
+              className="btn-hover bg-white text-gray-700 font-semibold py-3 px-6 rounded-lg flex items-center space-x-2 shadow-lg border-2 border-gray-300"
+            >
+              <FaArrowLeft />
+              <span>Regresar</span>
+            </button>
+          </div>
+        )}
         
         {/* Contenido principal */}
         <div className="glass rounded-xl p-6 md:p-8 mb-6">
@@ -187,10 +285,27 @@ function App() {
             <SelectEditorial
               editorialSeleccionada={editorial}
               onSelectEditorial={handleSelectEditorial}
+              onConfirmarEditorial={handleConfirmarEditorial}
             />
           )}
           
-          {pasoActual === PASOS.REVISTA && (
+          {pasoActual === PASOS.TIPO_PUBLICACION && (
+            <SelectTipoPublicacion
+              tipoSeleccionado={tipoPublicacion}
+              onSelectTipo={handleSelectTipoPublicacion}
+              onConfirmarTipo={handleConfirmarTipoPublicacion}
+            />
+          )}
+          
+          {pasoActual === PASOS.REVISTA && tipoPublicacion === 'HANDBOOKS' && (
+            <FormHandbook
+              handbook={handbook}
+              onChange={setHandbook}
+              onSubmit={handleContinuarHandbook}
+            />
+          )}
+          
+          {pasoActual === PASOS.REVISTA && tipoPublicacion !== 'HANDBOOKS' && (
             <FormRevista
               revista={revista}
               onChange={setRevista}
@@ -217,36 +332,17 @@ function App() {
           )}
         </div>
         
-        {/* Botones de navegación */}
-        <div className="flex gap-3">
-          {pasoActual > PASOS.EDITORIAL && !codigoPhp && (
-            <button
-              onClick={handleRegresar}
-              className="btn-hover bg-white text-gray-700 font-semibold py-3 px-6 rounded-lg flex items-center space-x-2 shadow-lg border-2 border-gray-300"
-            >
-              <FaArrowLeft />
-              <span>Regresar</span>
-            </button>
-          )}
-          
-          {pasoActual === PASOS.EDITORIAL && editorial && (
-            <button
-              onClick={() => setPasoActual(PASOS.REVISTA)}
-              className="btn-hover bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-bold py-3 px-6 rounded-lg flex items-center space-x-2 shadow-lg ml-auto"
-            >
-              <span>Continuar</span>
-            </button>
-          )}
-          
-          {codigoPhp && (
+        {/* Botón de acción final */}
+        {codigoPhp && (
+          <div className="flex justify-center">
             <button
               onClick={handleNuevoArchivo}
-              className="btn-hover bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold py-3 px-6 rounded-lg shadow-lg mx-auto"
+              className="btn-hover bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold py-3 px-6 rounded-lg shadow-lg"
             >
               Generar Nuevo Archivo
             </button>
-          )}
-        </div>
+          </div>
+        )}
         
         {/* Footer */}
         <div className="text-center mt-8 text-white opacity-80">
@@ -254,7 +350,6 @@ function App() {
             © {new Date().getFullYear()} Sistema Generador de Archivos PHP
           </p>
           <p className="text-xs mt-1">
-            ECORFAN • RINOE • PIREQA • MAVERIK
           </p>
         </div>
       </div>
