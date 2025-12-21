@@ -4,7 +4,7 @@
 
 import axios from "axios";
 
-const API_BASE_URL = "http://localhost:8000";
+const API_BASE_URL = "http://localhost:8001";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -34,10 +34,12 @@ export const obtenerEditoriales = async () => {
  */
 export const generarArchivoPHP = async (datos) => {
   try {
+    console.log("Datos enviados al backend:", JSON.stringify(datos, null, 2));
     const response = await api.post("/api/generate", datos);
     return response.data;
   } catch (error) {
     console.error("Error al generar archivo:", error);
+    console.error("Detalles del error:", error.response?.data);
     const errorMsg = error.response?.data?.detail || "Error al generar archivo";
     throw new Error(errorMsg);
   }

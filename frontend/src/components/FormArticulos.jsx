@@ -93,7 +93,7 @@ export default function FormArticulos({ articulos, onChange, onContinuar, nombre
   };
   
   const generarNombrePdf = (numero) => {
-    return `${nombreBasePdf || 'XXX'}-${String(numero).padStart(2, '0')}.pdf`;
+    return `${nombreBasePdf || 'XXX'}_${String(numero).padStart(2, '0')}.pdf`;
   };
   
   return (

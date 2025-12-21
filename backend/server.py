@@ -54,11 +54,40 @@ class Articulo(BaseModel):
         return [inst.strip() for inst in v if inst.strip()]
 
 
+class ArticuloHandbook(BaseModel):
+    """Modelo de datos para un artículo de handbook."""
+    titulo: str = Field(..., min_length=1, max_length=500, description="Título del artículo")
+    autores: str = Field(..., min_length=1, max_length=500, description="Autores del artículo")
+    
+    @validator('titulo', 'autores')
+    def validar_no_vacio(cls, v):
+        if not v or not v.strip():
+            raise ValueError('El campo no puede estar vacío')
+        return v.strip()
+
+
+class Handbook(BaseModel):
+    """Modelo de datos para un handbook."""
+    titulo_handbook: str = Field(..., min_length=1, max_length=500, description="Título del handbook")
+    numero_tomo: int = Field(..., ge=1, description="Número de tomo")
+    nombre_base_archivos: str = Field(..., min_length=1, max_length=200, description="Nombre base para archivos")
+    articulos: List[ArticuloHandbook] = Field(..., min_items=1, description="Lista de artículos del handbook")
+    incluirCrossmarkPlumX: bool = Field(False, description="Incluir enlaces de Crossmark/PlumX en todos los artículos")
+    
+    @validator('titulo_handbook', 'nombre_base_archivos')
+    def validar_no_vacio(cls, v):
+        if not v or not v.strip():
+            raise ValueError('El campo no puede estar vacío')
+        return v.strip()
+
+
 class GenerarRequest(BaseModel):
     """Modelo de datos para la petición de generación."""
     editorial: str = Field(..., description="Nombre de la editorial")
-    revista: Revista = Field(..., description="Información de la revista")
-    articulos: List[Articulo] = Field(..., min_items=1, description="Lista de artículos")
+    tipoPublicacion: Optional[str] = Field(None, description="Tipo de publicación (JOURNAL_GENERAL, JOURNAL_AFILIACIONES, HANDBOOKS)")
+    revista: Optional[Revista] = Field(None, description="Información de la revista (para Journals)")
+    articulos: Optional[List[Articulo]] = Field(None, description="Lista de artículos (para Journals)")
+    handbook: Optional[Handbook] = Field(None, description="Información del handbook (para Handbooks)")
     
     @validator('editorial')
     def validar_editorial(cls, v):
@@ -68,11 +97,19 @@ class GenerarRequest(BaseModel):
             raise ValueError(f"Editorial inválida. Opciones válidas: {', '.join(editoriales_validas)}")
         return v
     
-    @validator('articulos')
-    def validar_articulos(cls, v):
-        if not v or len(v) == 0:
-            raise ValueError('Debe haber al menos un artículo')
+    @validator('tipoPublicacion')
+    def validar_tipo_publicacion(cls, v):
+        if v:
+            v = v.upper().strip()
+            tipos_validos = ['JOURNAL_GENERAL', 'JOURNAL_AFILIACIONES', 'HANDBOOKS']
+            if v not in tipos_validos:
+                raise ValueError(f"Tipo de publicación inválido. Opciones válidas: {', '.join(tipos_validos)}")
+            return v
         return v
+    
+    class Config:
+        # Permitir validación personalizada después de que todos los campos estén asignados
+        validate_assignment = True
 
 
 # Crear aplicación FastAPI
@@ -155,12 +192,18 @@ async def generar_archivo(request: GenerarRequest):
         Información del archivo generado y el código PHP
     """
     try:
-        # Convertir request a diccionario
+        # Construir datos según el tipo de publicación
         datos = {
             "editorial": request.editorial,
-            "revista": request.revista.dict(),
-            "articulos": [art.dict() for art in request.articulos]
+            "tipoPublicacion": request.tipoPublicacion
         }
+        
+        # Agregar datos específicos según el tipo
+        if request.tipoPublicacion == "HANDBOOKS":
+            datos["handbook"] = request.handbook.dict() if request.handbook else None
+        else:
+            datos["revista"] = request.revista.dict() if request.revista else None
+            datos["articulos"] = [art.dict() for art in request.articulos] if request.articulos else []
         
         # Generar código PHP
         codigo_php, nombre_archivo = generar_php(datos)
@@ -171,6 +214,13 @@ async def generar_archivo(request: GenerarRequest):
         with open(ruta_archivo, 'w', encoding='utf-8') as f:
             f.write(codigo_php)
         
+        # Determinar total de artículos
+        total_articulos = 0
+        if request.tipoPublicacion == "HANDBOOKS" and request.handbook:
+            total_articulos = len(request.handbook.articulos)
+        elif request.articulos:
+            total_articulos = len(request.articulos)
+        
         return JSONResponse(
             status_code=200,
             content={
@@ -179,7 +229,7 @@ async def generar_archivo(request: GenerarRequest):
                 "filename": nombre_archivo,
                 "filepath": str(ruta_archivo),
                 "editorial": request.editorial,
-                "total_articulos": len(request.articulos),
+                "total_articulos": total_articulos,
                 "content": codigo_php
             }
         )
@@ -243,15 +293,15 @@ async def exception_handler(request, exc):
 
 
 if __name__ == "__main__":
-    print("🚀 Iniciando servidor FastAPI...")
-    print("📍 Servidor disponible en: http://localhost:8000")
-    print("📚 Documentación API: http://localhost:8000/docs")
-    print("🔍 Health check: http://localhost:8000/health")
-    print("\n✨ Presiona CTRL+C para detener el servidor\n")
+    print("Iniciando servidor FastAPI...")
+    print("Servidor disponible en: http://localhost:8001")
+    print("Documentacion API: http://localhost:8001/docs")
+    print("Health check: http://localhost:8001/health")
+    print("\nPresiona CTRL+C para detener el servidor\n")
     
     uvicorn.run(
         app,
         host="0.0.0.0",
-        port=8000,
+        port=8001,
         log_level="info"
     )

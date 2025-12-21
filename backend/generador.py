@@ -7,6 +7,8 @@ import re
 from datetime import datetime
 from typing import List, Dict, Any
 from templates import obtener_template
+from template_ecorfan_handbook import generar_ecorfan_handbook
+
 
 
 def sanitizar_nombre_archivo(texto: str) -> str:
@@ -369,8 +371,10 @@ def generar_php(datos: Dict[str, Any]) -> tuple[str, str]:
     Args:
         datos: Diccionario con todos los datos necesarios:
             - editorial: Nombre de la editorial
-            - revista: Datos de la revista
-            - articulos: Lista de artículos
+            - tipoPublicacion: Tipo de publicación (opcional)
+            - revista: Datos de la revista (para Journals)
+            - articulos: Lista de artículos (para Journals)
+            - handbook: Datos del handbook (para Handbooks)
             
     Returns:
         Tupla (codigo_php, nombre_archivo)
@@ -381,6 +385,17 @@ def generar_php(datos: Dict[str, Any]) -> tuple[str, str]:
     # Validar datos requeridos
     if 'editorial' not in datos:
         raise ValueError("Falta el campo 'editorial'")
+    
+    editorial = datos['editorial']
+    tipo_publicacion = datos.get('tipoPublicacion', '')
+    
+    # Si es ECORFAN Handbook, usar template específico
+    if editorial == 'ECORFAN' and tipo_publicacion == 'HANDBOOKS':
+        if 'handbook' not in datos:
+            raise ValueError("Falta el campo 'handbook' para Handbooks")
+        return generar_ecorfan_handbook(datos)
+    
+    # Flujo normal para Journals
     if 'revista' not in datos:
         raise ValueError("Falta el campo 'revista'")
     if 'articulos' not in datos:
@@ -388,7 +403,6 @@ def generar_php(datos: Dict[str, Any]) -> tuple[str, str]:
     
     revista = datos['revista']
     articulos = datos['articulos']
-    editorial = datos['editorial']
     
     # Validar campos de revista
     campos_requeridos = ['nombre', 'volumen', 'numero', 'año', 'ruta_base', 'url_regresar', 'nombre_base_pdf']
