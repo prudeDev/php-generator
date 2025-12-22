@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
 import { FaSave, FaArrowRight } from 'react-icons/fa';
 
-export default function FormRevista({ revista, onChange, onSubmit }) {
+export default function FormRevista({ revista, onChange, onSubmit, tipoPublicacion, editorial }) {
   const [errores, setErrores] = useState({});
+  
+  // Determinar labels según tipo de publicación
+  const esAfiliaciones = tipoPublicacion === 'JOURNAL_AFILIACIONES';
+  const labelNombre = esAfiliaciones ? 'País del Journal *' : 'Nombre de la Revista *';
+  const placeholderNombre = esAfiliaciones 
+    ? 'Ej: Bolivia, Republic of Peru, etc.' 
+    : 'Ej: Journal of Information Technologies';
   
   const validarCampo = (nombre, valor) => {
     const nuevosErrores = { ...errores };
@@ -59,7 +66,7 @@ export default function FormRevista({ revista, onChange, onSubmit }) {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-semibold text-gray-700 mb-2">
-            Nombre de la Revista *
+            {labelNombre}
           </label>
           <input
             type="text"
@@ -71,7 +78,7 @@ export default function FormRevista({ revista, onChange, onSubmit }) {
               transition-all input-glow
               ${errores.nombre ? 'border-red-500' : 'border-gray-300'}
             `}
-            placeholder="Ej: Journal of Information Technologies"
+            placeholder={placeholderNombre}
           />
           {errores.nombre && (
             <p className="text-red-500 text-sm mt-1">{errores.nombre}</p>
@@ -223,20 +230,22 @@ export default function FormRevista({ revista, onChange, onSubmit }) {
           </p>
         </div>
         
-        {/* Checkbox Crossmark/PlumX Global */}
-        <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg border-2 border-gray-200">
-          <input
-            type="checkbox"
-            name="incluirCrossmarkPlumX"
-            id="incluirCrossmarkPlumX"
-            checked={revista.incluirCrossmarkPlumX !== undefined ? revista.incluirCrossmarkPlumX : true}
-            onChange={(e) => onChange({ ...revista, incluirCrossmarkPlumX: e.target.checked })}
-            className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
-          />
-          <label htmlFor="incluirCrossmarkPlumX" className="text-sm font-semibold text-gray-700 cursor-pointer">
-            Incluir enlaces de Crossmark, PlumX y Redes Sociales en todos los artículos
-          </label>
-        </div>
+        {/* Checkbox Crossmark/PlumX Global - Solo para ECORFAN */}
+        {editorial === 'ECORFAN' && (
+          <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg border-2 border-gray-200">
+            <input
+              type="checkbox"
+              name="incluirCrossmarkPlumX"
+              id="incluirCrossmarkPlumX"
+              checked={revista.incluirCrossmarkPlumX !== undefined ? revista.incluirCrossmarkPlumX : true}
+              onChange={(e) => onChange({ ...revista, incluirCrossmarkPlumX: e.target.checked })}
+              className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+            />
+            <label htmlFor="incluirCrossmarkPlumX" className="text-sm font-semibold text-gray-700 cursor-pointer">
+              Incluir enlaces de Crossmark, PlumX y Redes Sociales en todos los artículos
+            </label>
+          </div>
+        )}
         
         <button
           type="submit"
