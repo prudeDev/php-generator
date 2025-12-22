@@ -70,7 +70,6 @@ _La instalación puede tardar 1-2 minutos._
 #### Terminal 1 - Backend:
 
 ```powershell
-cd c:\Users\dp_vl\Documents\Ecorfan\1\backend
 python server.py
 ```
 
@@ -85,7 +84,6 @@ Verás:
 #### Terminal 2 - Frontend:
 
 ```powershell
-cd c:\Users\dp_vl\Documents\Ecorfan\1\frontend
 npm run dev
 ```
 
