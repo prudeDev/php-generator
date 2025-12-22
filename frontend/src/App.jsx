@@ -29,7 +29,8 @@ function App() {
     fecha: 'January-December',
     ruta_base: '',
     url_regresar: '',
-    nombre_base_pdf: ''
+    nombre_base_pdf: '',
+    incluirCrossmarkPlumX: true
   });
   const [handbook, setHandbook] = useState({
     titulo_handbook: '',

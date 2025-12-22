@@ -223,6 +223,21 @@ export default function FormRevista({ revista, onChange, onSubmit }) {
           </p>
         </div>
         
+        {/* Checkbox Crossmark/PlumX Global */}
+        <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg border-2 border-gray-200">
+          <input
+            type="checkbox"
+            name="incluirCrossmarkPlumX"
+            id="incluirCrossmarkPlumX"
+            checked={revista.incluirCrossmarkPlumX !== undefined ? revista.incluirCrossmarkPlumX : true}
+            onChange={(e) => onChange({ ...revista, incluirCrossmarkPlumX: e.target.checked })}
+            className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+          />
+          <label htmlFor="incluirCrossmarkPlumX" className="text-sm font-semibold text-gray-700 cursor-pointer">
+            Incluir enlaces de Crossmark, PlumX y Redes Sociales en todos los artículos
+          </label>
+        </div>
+        
         <button
           type="submit"
           className="w-full btn-hover bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-bold py-4 px-6 rounded-lg flex items-center justify-center space-x-2 mt-6"

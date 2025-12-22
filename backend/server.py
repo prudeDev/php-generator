@@ -27,6 +27,7 @@ class Revista(BaseModel):
     ruta_base: str = Field(..., description="Ruta base para los PDFs")
     url_regresar: str = Field(..., description="URL del botón regresar")
     nombre_base_pdf: str = Field(..., min_length=1, max_length=50, description="Nombre base para los archivos PDF")
+    incluirCrossmarkPlumX: bool = Field(True, description="Incluir enlaces de Crossmark/PlumX en todos los artículos")
     
     @validator('nombre', 'nombre_base_pdf')
     def validar_no_vacio(cls, v):

@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import List, Dict, Any
 from templates import obtener_template
 from template_ecorfan_handbook import generar_ecorfan_handbook
+from template_ecorfan_journal_general import generar_ecorfan_journal_general
 
 
 
@@ -389,11 +390,20 @@ def generar_php(datos: Dict[str, Any]) -> tuple[str, str]:
     editorial = datos['editorial']
     tipo_publicacion = datos.get('tipoPublicacion', '')
     
+    # Debug
+    print(f"DEBUG generador.py: editorial={editorial}, tipoPublicacion='{tipo_publicacion}'")
+    
     # Si es ECORFAN Handbook, usar template específico
     if editorial == 'ECORFAN' and tipo_publicacion == 'HANDBOOKS':
         if 'handbook' not in datos:
             raise ValueError("Falta el campo 'handbook' para Handbooks")
         return generar_ecorfan_handbook(datos)
+    
+    # Si es ECORFAN Journal General, usar template específico  
+    if editorial == 'ECORFAN' and tipo_publicacion == 'JOURNAL_GENERAL':
+        if 'revista' not in datos or 'articulos' not in datos:
+            raise ValueError("Faltan los campos 'revista' o 'articulos' para Journal General")
+        return generar_ecorfan_journal_general(datos)
     
     # Flujo normal para Journals
     if 'revista' not in datos:
