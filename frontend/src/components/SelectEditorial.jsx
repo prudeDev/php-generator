@@ -78,10 +78,10 @@ export default function SelectEditorial({
                       {config.nombre}
                     </h3>
                     <p className="text-sm text-gray-600">
-                      {key === "ECORFAN" && "Revista de Investigación"}
-                      {key === "RINOE" && "Red Iberoamericana de Innovación"}
-                      {key === "PIREQA" && "Publicaciones Académicas"}
-                      {key === "MAVERIK" && "Editorial Científica"}
+                      {key === "ECORFAN"}
+                      {key === "RINOE"}
+                      {key === "PIREQA"}
+                      {key === "MAVERIK"}
                     </p>
                   </div>
                 </div>
