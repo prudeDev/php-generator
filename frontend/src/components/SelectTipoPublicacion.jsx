@@ -5,21 +5,18 @@ const TIPOS_PUBLICACION = {
   JOURNAL_GENERAL: {
     id: 'JOURNAL_GENERAL',
     nombre: 'Journal (General)',
-    descripcion: 'Publicación estándar de revista académica',
     color: 'from-blue-500 to-cyan-500',
     icon: FaBookOpen
   },
   JOURNAL_AFILIACIONES: {
     id: 'JOURNAL_AFILIACIONES',
     nombre: 'Journal (Afiliaciones)',
-    descripcion: 'Revista con afiliaciones institucionales',
     color: 'from-purple-500 to-pink-500',
     icon: FaUsers
   },
   HANDBOOKS: {
     id: 'HANDBOOKS',
     nombre: 'Handbooks',
-    descripcion: 'Manual o guía académica',
     color: 'from-green-500 to-emerald-500',
     icon: FaBook
   }

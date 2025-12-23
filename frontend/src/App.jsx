@@ -311,6 +311,8 @@ function App() {
               revista={revista}
               onChange={setRevista}
               onSubmit={handleContinuarRevista}
+              tipoPublicacion={tipoPublicacion}
+              editorial={editorial}
             />
           )}
           
