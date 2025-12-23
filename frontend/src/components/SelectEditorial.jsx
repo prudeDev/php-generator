@@ -24,8 +24,8 @@ const EDITORIALES_CONFIG = {
     borderColor: "border-purple-500",
     icon: FaNewspaper,
   },
-  MAVERIK: {
-    nombre: "MAVERIK",
+  MARVID: {
+    nombre: "MARVID",
     color: "from-orange-500 to-amber-500",
     bgColor: "bg-orange-50",
     borderColor: "border-orange-500",

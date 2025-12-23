@@ -6,6 +6,7 @@ import SelectTipoPublicacion from './components/SelectTipoPublicacion';
 import FormRevista from './components/FormRevista';
 import FormArticulos from './components/FormArticulos';
 import FormHandbook from './components/FormHandbook';
+import FormBooklet from './components/FormBooklet';
 import VistaPrevia from './components/VistaPrevia';
 import { generarArchivoPHP } from './services/api';
 
@@ -39,6 +40,12 @@ function App() {
     articulos: [],
     incluirCrossmarkPlumX: false
   });
+  const [booklet, setBooklet] = useState({
+    titulo_booklet: '',
+    ruta_base: '',
+    url_regresar: 'booklets',  // Valor por defecto sin /
+    areas: []
+  });
   const [articulos, setArticulos] = useState([]);
   const [codigoPhp, setCodigoPhp] = useState('');
   const [nombreArchivo, setNombreArchivo] = useState('');
@@ -51,8 +58,8 @@ function App() {
   
   const handleConfirmarEditorial = () => {
     if (editorial) {
-      // Si es ECORFAN, ir al paso de tipo de publicación
-      if (editorial === 'ECORFAN') {
+      // Si es ECORFAN, RINOE o MARVID, ir al paso de tipo de publicación
+      if (editorial === 'ECORFAN' || editorial === 'RINOE' || editorial === 'MARVID') {
         setPasoActual(PASOS.TIPO_PUBLICACION);
       } else {
         // Para otras editoriales, ir directo a revista
@@ -83,6 +90,49 @@ function App() {
     setPasoActual(PASOS.VISTA_PREVIA);
   };
   
+  const handleContinuarBooklet = () => {
+    setPasoActual(PASOS.VISTA_PREVIA);
+  };
+  
+  const resetearFormularios = () => {
+    // Resetear revista
+    setRevista({
+      nombre: '',
+      volumen: '',
+      numero: '',
+      año: new Date().getFullYear(),
+      fecha: 'January-December',
+      ruta_base: '',
+      url_regresar: '',
+      nombre_base_pdf: '',
+      incluirCrossmarkPlumX: true
+    });
+    
+    // Resetear handbook
+    setHandbook({
+      titulo_handbook: '',
+      numero_tomo: '',
+      nombre_base_archivos: '',
+      articulos: [],
+      incluirCrossmarkPlumX: false
+    });
+    
+    // Resetear booklet
+    setBooklet({
+      titulo_booklet: '',
+      ruta_base: '',
+      url_regresar: 'booklets',  // Valor por defecto
+      areas: []
+    });
+    
+    // Resetear artículos
+    setArticulos([]);
+    
+    // Resetear código generado
+    setCodigoPhp('');
+    setNombreArchivo('');
+  };
+  
   const handleGenerarArchivo = async () => {
     setCargando(true);
     setError('');
@@ -97,6 +147,8 @@ function App() {
       // Solo incluir los campos necesarios según el tipo
       if (tipoPublicacion === 'HANDBOOKS') {
         datos.handbook = handbook;
+      } else if (tipoPublicacion === 'BOOKLET') {
+        datos.booklet = booklet;
       } else {
         datos.revista = revista;
         datos.articulos = articulos;
@@ -125,30 +177,15 @@ function App() {
   };
   
   const handleNuevoArchivo = () => {
+    // Resetear todos los formularios
+    resetearFormularios();
+    
+    // Volver al inicio
+    setPasoActual(PASOS.EDITORIAL);
     setEditorial('');
     setTipoPublicacion('');
-    setRevista({
-      nombre: '',
-      volumen: '',
-      numero: '',
-      año: new Date().getFullYear(),
-      fecha: 'January-December',
-      ruta_base: '',
-      url_regresar: '',
-      nombre_base_pdf: ''
-    });
-    setHandbook({
-      titulo_handbook: '',
-      numero_tomo: '',
-      nombre_base_archivos: '',
-      articulos: [],
-      incluirCrossmarkPlumX: false
-    });
-    setArticulos([]);
-    setCodigoPhp('');
-    setNombreArchivo('');
-    setPasoActual(PASOS.EDITORIAL);
   };
+  
   
   const getPorcentajeProgreso = () => {
     // Para Handbooks: 4 pasos (Editorial, Tipo, Handbook, Vista Previa)
@@ -295,6 +332,7 @@ function App() {
               tipoSeleccionado={tipoPublicacion}
               onSelectTipo={handleSelectTipoPublicacion}
               onConfirmarTipo={handleConfirmarTipoPublicacion}
+              editorial={editorial}
             />
           )}
           
@@ -306,7 +344,15 @@ function App() {
             />
           )}
           
-          {pasoActual === PASOS.REVISTA && tipoPublicacion !== 'HANDBOOKS' && (
+          {pasoActual === PASOS.REVISTA && tipoPublicacion === 'BOOKLET' &&(
+            <FormBooklet
+              booklet={booklet}
+              onChange={setBooklet}
+              onSubmit={handleContinuarBooklet}
+            />
+          )}
+          
+          {pasoActual === PASOS.REVISTA && tipoPublicacion !== 'HANDBOOKS' && tipoPublicacion !== 'BOOKLET' && (
             <FormRevista
               revista={revista}
               onChange={setRevista}

@@ -61,18 +61,18 @@ TEMPLATES = {
             {'nombre': 'Google Scholar', 'url': 'https://scholar.google.com'}
         ]
     },
-    'MAVERIK': {
+    'MARVID': {
         'colores': {
             'primario': '#F97316',
             'secundario': '#F59E0B',
             'texto': '#1F2937'
         },
-        'nombre': 'MAVERIK',
-        'logo_url': 'https://maverik.org/img/logo.png',
+        'nombre': 'MARVID',
+        'logo_url': 'https://marvid.org/img/logo.png',
         'redes_sociales': {
-            'facebook': 'https://facebook.com/maverik',
-            'twitter': 'https://twitter.com/maverik',
-            'linkedin': 'https://linkedin.com/company/maverik'
+            'facebook': 'https://facebook.com/marvid',
+            'twitter': 'https://twitter.com/marvid',
+            'linkedin': 'https://linkedin.com/company/marvid'
         },
         'sistemas_referencia': [
             {'nombre': 'LATINDEX', 'url': 'https://latindex.org'},
@@ -87,7 +87,7 @@ def obtener_template(editorial: str) -> dict:
     Obtiene la plantilla para una editorial específica.
     
     Args:
-        editorial: Nombre de la editorial (ECORFAN, RINOE, PIREQA, MAVERIK)
+        editorial: Nombre de la editorial (ECORFAN, RINOE, PIREQA, MARVID)
         
     Returns:
         Diccionario con la configuración de la plantilla
