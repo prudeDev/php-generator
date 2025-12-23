@@ -85,7 +85,7 @@ def generar_rinoe_booklet(datos):
             
             codigo += f"""                <div class="row">
                   <div class="col-lg-8">
-                    {titulo_articulo}
+                    {titulo_articulo} <br>
                      <i>{autores}</i>
                   </div>
                   <div class="col-lg-4">
