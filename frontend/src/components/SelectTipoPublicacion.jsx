@@ -1,7 +1,8 @@
 import React from 'react';
-import { FaBookOpen, FaUsers, FaBook, FaCheckCircle } from 'react-icons/fa';
+import { FaBookOpen, FaUsers, FaBook, FaCheckCircle, FaBookReader } from 'react-icons/fa';
 
-const TIPOS_PUBLICACION = {
+// Tipos de publicación para ECORFAN
+const TIPOS_ECORFAN = {
   JOURNAL_GENERAL: {
     id: 'JOURNAL_GENERAL',
     nombre: 'Journal (General)',
@@ -22,11 +23,45 @@ const TIPOS_PUBLICACION = {
   }
 };
 
+// Tipos de publicación para RINOE
+const TIPOS_RINOE = {
+  JOURNAL: {
+    id: 'JOURNAL',
+    nombre: 'Journal',
+    color: 'from-blue-500 to-cyan-500',
+    icon: FaBookOpen
+  },
+  BOOKLET: {
+    id: 'BOOKLET',
+    nombre: 'Booklet',
+    color: 'from-orange-500 to-red-500',
+    icon: FaBookReader
+  }
+};
+
+// Tipos de publicación para MARVID
+const TIPOS_MARVID = {
+  BOOKLET: {
+    id: 'BOOKLET',
+    nombre: 'Booklet',
+    color: 'from-orange-500 to-red-500',
+    icon: FaBookReader
+  }
+};
+
 export default function SelectTipoPublicacion({
   tipoSeleccionado,
   onSelectTipo,
   onConfirmarTipo,
+  editorial  // Nueva prop para saber qué editorial está seleccionada
 }) {
+  // Determinar qué tipos mostrar según la editorial
+  const tiposDisponibles = editorial === 'RINOE' 
+    ? TIPOS_RINOE 
+    : editorial === 'MARVID' 
+    ? TIPOS_MARVID
+    : TIPOS_ECORFAN;
+  
   return (
     <div className="animate-fade-in">
       <h2 className="text-3xl font-bold text-gray-800 mb-4 text-center">
@@ -36,8 +71,12 @@ export default function SelectTipoPublicacion({
         Selecciona el tipo de publicación (Doble clic para continuar)
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {Object.values(TIPOS_PUBLICACION).map((tipo) => {
+      <div className={`grid grid-cols-1 ${
+        editorial === 'RINOE' ? 'md:grid-cols-2' : 
+        editorial === 'MARVID' ? 'md:grid-cols-1' : 
+        'md:grid-cols-3'
+      } gap-6`}>
+        {Object.values(tiposDisponibles).map((tipo) => {
           const Icon = tipo.icon;
           const isSelected = tipoSeleccionado === tipo.id;
 
@@ -68,9 +107,6 @@ export default function SelectTipoPublicacion({
                   <h3 className="text-xl font-bold text-gray-800">
                     {tipo.nombre}
                   </h3>
-                  <p className="text-sm text-gray-600 mt-2">
-                    {tipo.descripcion}
-                  </p>
                 </div>
 
                 {isSelected && (

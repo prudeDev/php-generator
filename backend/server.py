@@ -82,6 +82,48 @@ class Handbook(BaseModel):
         return v.strip()
 
 
+class ArticuloBooklet(BaseModel):
+    """Modelo de datos para un artículo de booklet."""
+    titulo: str = Field(..., min_length=1, max_length=1000, description="Título del artículo")
+    autores: str = Field(..., min_length=1, max_length=1000, description="Autores del artículo")
+    numero_archivo: str = Field(..., min_length=1, max_length=10, description="Número del archivo (ej: 001)")
+    
+    @validator('titulo', 'autores', 'numero_archivo')
+    def validar_no_vacio(cls, v):
+        if not v or not v.strip():
+            raise ValueError('El campo no puede estar vacío')
+        return v.strip()
+
+
+class AreaBooklet(BaseModel):
+    """Modelo de datos para un área de booklet."""
+    nombre: str = Field(..., min_length=1, max_length=500, description="Nombre del área")
+    carpeta: str = Field(..., min_length=1, max_length=200, description="Nombre de la carpeta del área")
+    articulos: List[ArticuloBooklet] = Field(..., min_items=1, description="Lista de artículos del área")
+    
+    @validator('nombre', 'carpeta')
+    def validar_no_vacio(cls, v):
+        if not v or not v.strip():
+            raise ValueError('El campo no puede estar vacío')
+        return v.strip()
+
+
+class Booklet(BaseModel):
+    """Modelo de datos para un booklet."""
+    titulo_booklet: str = Field(..., min_length=1, max_length=500, description="Título del booklet")
+    ruta_base: str = Field(..., description="Ruta base para los archivos")
+    url_regresar: str = Field(..., description="URL del botón regresar")
+    areas: List[AreaBooklet] = Field(..., min_items=1, description="Lista de áreas del booklet")
+    
+    @validator('titulo_booklet')
+    def validar_no_vacio(cls, v):
+        if not v or not v.strip():
+            raise ValueError('El campo no puede estar vacío')
+        return v.strip()
+
+
+
+
 class GenerarRequest(BaseModel):
     """Modelo de datos para la petición de generación."""
     editorial: str = Field(..., description="Nombre de la editorial")
@@ -89,6 +131,7 @@ class GenerarRequest(BaseModel):
     revista: Optional[Revista] = Field(None, description="Información de la revista (para Journals)")
     articulos: Optional[List[Articulo]] = Field(None, description="Lista de artículos (para Journals)")
     handbook: Optional[Handbook] = Field(None, description="Información del handbook (para Handbooks)")
+    booklet: Optional[Booklet] = Field(None, description="Información del booklet (para Booklets)")
     
     @validator('editorial')
     def validar_editorial(cls, v):
@@ -102,7 +145,7 @@ class GenerarRequest(BaseModel):
     def validar_tipo_publicacion(cls, v):
         if v:
             v = v.upper().strip()
-            tipos_validos = ['JOURNAL_GENERAL', 'JOURNAL_AFILIACIONES', 'HANDBOOKS']
+            tipos_validos = ['JOURNAL_GENERAL', 'JOURNAL_AFILIACIONES', 'HANDBOOKS', 'JOURNAL', 'BOOKLET']
             if v not in tipos_validos:
                 raise ValueError(f"Tipo de publicación inválido. Opciones válidas: {', '.join(tipos_validos)}")
             return v
@@ -202,6 +245,8 @@ async def generar_archivo(request: GenerarRequest):
         # Agregar datos específicos según el tipo
         if request.tipoPublicacion == "HANDBOOKS":
             datos["handbook"] = request.handbook.dict() if request.handbook else None
+        elif request.tipoPublicacion == "BOOKLET":
+            datos["booklet"] = request.booklet.dict() if request.booklet else None
         else:
             datos["revista"] = request.revista.dict() if request.revista else None
             datos["articulos"] = [art.dict() for art in request.articulos] if request.articulos else []
@@ -219,6 +264,9 @@ async def generar_archivo(request: GenerarRequest):
         total_articulos = 0
         if request.tipoPublicacion == "HANDBOOKS" and request.handbook:
             total_articulos = len(request.handbook.articulos)
+        elif request.tipoPublicacion == "BOOKLET" and request.booklet:
+            # Contar todos los artículos de todas las áreas
+            total_articulos = sum(len(area.articulos) for area in request.booklet.areas)
         elif request.articulos:
             total_articulos = len(request.articulos)
         

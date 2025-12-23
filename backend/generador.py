@@ -11,6 +11,7 @@ from template_ecorfan_handbook import generar_ecorfan_handbook
 from template_ecorfan_journal_general import generar_ecorfan_journal_general
 from template_ecorfan_journal_afiliaciones import generar_ecorfan_journal_afiliaciones
 from template_rinoe import generar_rinoe
+from template_rinoe_booklet import generar_rinoe_booklet
 
 
 
@@ -415,9 +416,31 @@ def generar_php(datos: Dict[str, Any]) -> tuple[str, str]:
     
     # Si es RINOE, usar template específico
     if editorial == 'RINOE':
+        tipo_publicacion = datos.get('tipoPublicacion', '')
+        
+        # Si es BOOKLET, usar template de booklet
+        if tipo_publicacion == 'BOOKLET':
+            if 'booklet' not in datos:
+                raise ValueError("Falta el campo 'booklet' para Booklet")
+            return generar_rinoe_booklet(datos)
+        
+        # Si es JOURNAL o no tiene tipo, usar template normal
         if 'revista' not in datos or 'articulos' not in datos:
-            raise ValueError("Faltan los campos 'revista' o 'articulos' para RINOE")
+            raise ValueError("Faltan los campos 'revista' o 'articulos' para RINOE Journal")
         return generar_rinoe(datos)
+    
+    # Si es MARVID, usar template específico
+    if editorial == 'MARVID':
+        tipo_publicacion = datos.get('tipoPublicacion', '')
+        
+        # Si es BOOKLET, usar template de booklet (mismo que RINOE)
+        if tipo_publicacion == 'BOOKLET':
+            if 'booklet' not in datos:
+                raise ValueError("Falta el campo 'booklet' para Booklet")
+            return generar_rinoe_booklet(datos)
+        
+        # Si hay otros tipos en el futuro, agregar aquí
+        raise ValueError("Tipo de publicación no soportado para MARVID")
     
     # Flujo normal para Journals
     if 'revista' not in datos:
