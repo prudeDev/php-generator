@@ -1,6 +1,10 @@
 """
 Módulo de generación de código PHP para revistas académicas.
 Genera archivos PHP con estructura HTML para publicación de artículos.
+
+En los booklets cambiar lo del nobre del archivo, hacer que la mayoria de los casos sean autoincrementables los numero de los pdfs
+
+En mervid cambiar la ruta de regreso
 """
 
 import re
@@ -12,6 +16,7 @@ from template_ecorfan_journal_general import generar_ecorfan_journal_general
 from template_ecorfan_journal_afiliaciones import generar_ecorfan_journal_afiliaciones
 from template_rinoe import generar_rinoe
 from template_rinoe_booklet import generar_rinoe_booklet
+from template_marvid_booklet import generar_marvid_booklet
 
 
 
@@ -433,11 +438,11 @@ def generar_php(datos: Dict[str, Any]) -> tuple[str, str]:
     if editorial == 'MARVID':
         tipo_publicacion = datos.get('tipoPublicacion', '')
         
-        # Si es BOOKLET, usar template de booklet (mismo que RINOE)
+        # Si es BOOKLET, usar template de booklet de MARVID
         if tipo_publicacion == 'BOOKLET':
             if 'booklet' not in datos:
                 raise ValueError("Falta el campo 'booklet' para Booklet")
-            return generar_rinoe_booklet(datos)
+            return generar_marvid_booklet(datos)
         
         # Si hay otros tipos en el futuro, agregar aquí
         raise ValueError("Tipo de publicación no soportado para MARVID")
