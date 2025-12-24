@@ -57,7 +57,7 @@ include('header.php');
     
     # Agregar inicio con título de revista
     codigo += f"""<div class="inicio" lang="es">
-    <br><br><br><br><br>
+    <br><br>
     <b>ECORFAN Journal - {nombre_pais}</b><br />
     Volumen {volumen} N&uacute;mero {numero} - {fecha} {año}
 

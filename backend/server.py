@@ -3,6 +3,10 @@ Servidor FastAPI para el sistema generador de archivos PHP.
 Proporciona endpoints para generar archivos y listar editoriales.
 """
 
+"""
+Vamos a correjir el footer y header de los booklets de Marvid y de Rinoe que no sean los mismos
+"""
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse
@@ -26,7 +30,7 @@ class Revista(BaseModel):
     fecha: Optional[str] = Field("January-December", max_length=100, description="Período de publicación")
     ruta_base: str = Field(..., description="Ruta base para los PDFs")
     url_regresar: str = Field(..., description="URL del botón regresar")
-    nombre_base_pdf: str = Field(..., min_length=1, max_length=50, description="Nombre base para los archivos PDF")
+    nombre_base_pdf: str = Field(..., min_length=1, max_length=200, description="Nombre base para los archivos PDF")
     incluirCrossmarkPlumX: bool = Field(True, description="Incluir enlaces de Crossmark/PlumX en todos los artículos")
     
     @validator('nombre', 'nombre_base_pdf')

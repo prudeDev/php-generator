@@ -20,11 +20,7 @@ npm --version
 
 ## 📦 Paso 1: Instalar Dependencias del Backend
 
-Abre PowerShell y navega a la carpeta del proyecto:
-
-```powershell
-cd "c:\Users\dp_vl\Documents\Ecorfan\1"
-```
+Abre PowerShell y navega a la carpeta del proyecto
 
 ### Instalar dependencias de Python:
 
