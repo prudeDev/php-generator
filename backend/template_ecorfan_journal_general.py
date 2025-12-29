@@ -57,7 +57,8 @@ include('header.php');
     
     # Agregar inicio con título de revista
     codigo += f"""<div class="inicio" lang="es">
-    <br><br>
+    <br><br><br><br><br><br>
+    
     <b>{nombre_revista}</b><br />
     Volumen {volumen} N&uacute;mero {numero} - {fecha} {año}
 
@@ -98,13 +99,7 @@ include('header.php');
         # Agregar enlaces de redes sociales y Crossmark según el checkbox
         if incluir_crossmark:
             # Enlaces activos (sin comentarios)
-            codigo += """                <td style="border: none; padding: 10px; text-align: center;">
-                    <a href="https://www.facebook.com/share/p/1G8y169cmt/" target="_blank">
-                        <img src="/images/facebook.png" height="25" style="padding: 0.2em;"> </a>
-                    <a href="https://x.com/SocialEcorfan/status/1871643396768739378" target="_blank">
-                        <img src="/images/twitter.png" height="15" style="padding: 0.2em;"> </a>
-                </td>
-                <td style="border: none; padding: 10px;">
+            codigo += """       <td style="border: none; padding: 10px;">
                     <a href="https://crossmark.crossref.org/dialog/?doi=10.35429/JIT.2024.11.31.1.9&domain=pdf&date_stamp=2024-12-31" target="_blank">
                         <img src="/images/CROSSMARK_Color_square.png" height="50"> </a>
                 </td>
@@ -114,13 +109,7 @@ include('header.php');
 """
         else:
             # Enlaces comentados
-            codigo += """                <!-- <td style="border: none; padding: 10px; text-align: center;">
-                    <a href="https://www.facebook.com/share/p/1G8y169cmt/" target="_blank">
-                        <img src="/images/facebook.png" height="25" style="padding: 0.2em;"> </a>
-                    <a href="https://x.com/SocialEcorfan/status/1871643396768739378" target="_blank">
-                        <img src="/images/twitter.png" height="15" style="padding: 0.2em;"> </a>
-                </td> -->
-                <!-- <td style="border: none; padding: 10px;">
+            codigo += """       <!-- <td style="border: none; padding: 10px;">
                     <a href="https://crossmark.crossref.org/dialog/?doi=10.35429/JIT.2024.11.31.1.9&domain=pdf&date_stamp=2024-12-31" target="_blank">
                         <img src="/images/CROSSMARK_Color_square.png" height="50"> </a>
                 </td> -->
