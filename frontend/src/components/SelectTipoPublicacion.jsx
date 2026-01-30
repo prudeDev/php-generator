@@ -1,5 +1,5 @@
 import React from 'react';
-import { FaBookOpen, FaUsers, FaBook, FaCheckCircle, FaBookReader } from 'react-icons/fa';
+import { FaBookOpen, FaUsers, FaBook, FaCheckCircle, FaBookReader, FaFileCode } from 'react-icons/fa';
 
 // Tipos de publicación para ECORFAN
 const TIPOS_ECORFAN = {
@@ -20,6 +20,12 @@ const TIPOS_ECORFAN = {
     nombre: 'Handbooks',
     color: 'from-green-500 to-emerald-500',
     icon: FaBook
+  },
+  SOLO_ARTICULOS: {
+    id: 'SOLO_ARTICULOS',
+    nombre: 'Solo Artículos',
+    color: 'from-amber-500 to-orange-500',
+    icon: FaFileCode
   }
 };
 
@@ -74,7 +80,7 @@ export default function SelectTipoPublicacion({
       <div className={`grid grid-cols-1 ${
         editorial === 'RINOE' ? 'md:grid-cols-2' : 
         editorial === 'MARVID' ? 'md:grid-cols-1' : 
-        'md:grid-cols-3'
+        'md:grid-cols-2 lg:grid-cols-4'
       } gap-6`}>
         {Object.values(tiposDisponibles).map((tipo) => {
           const Icon = tipo.icon;

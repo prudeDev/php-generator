@@ -14,6 +14,7 @@ from templates import obtener_template
 from template_ecorfan_handbook import generar_ecorfan_handbook
 from template_ecorfan_journal_general import generar_ecorfan_journal_general
 from template_ecorfan_journal_afiliaciones import generar_ecorfan_journal_afiliaciones
+from template_ecorfan_solo_articulos import generar_ecorfan_solo_articulos
 from template_rinoe import generar_rinoe
 from template_rinoe_booklet import generar_rinoe_booklet
 from template_marvid_booklet import generar_marvid_booklet
@@ -418,6 +419,12 @@ def generar_php(datos: Dict[str, Any]) -> tuple[str, str]:
         if 'revista' not in datos or 'articulos' not in datos:
             raise ValueError("Faltan los campos 'revista' o 'articulos' para Journal Afiliaciones")
         return generar_ecorfan_journal_afiliaciones(datos)
+    
+    # Si es ECORFAN Solo Artículos, usar template específico
+    if editorial == 'ECORFAN' and tipo_publicacion == 'SOLO_ARTICULOS':
+        if 'soloArticulos' not in datos or 'articulos' not in datos:
+            raise ValueError("Faltan los campos 'soloArticulos' o 'articulos' para Solo Artículos")
+        return generar_ecorfan_solo_articulos(datos)
     
     # Si es RINOE, usar template específico
     if editorial == 'RINOE':
