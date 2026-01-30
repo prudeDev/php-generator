@@ -126,16 +126,29 @@ class Booklet(BaseModel):
         return v.strip()
 
 
+class SoloArticulos(BaseModel):
+    """Modelo de datos para generar solo código de artículos."""
+    nombre_base_pdf: str = Field(..., min_length=1, max_length=200, description="Nombre base para los PDFs")
+    ruta_base: str = Field(..., description="Ruta base para los archivos PDF")
+    numero_inicial: int = Field(1, ge=1, description="Número inicial para la numeración de archivos")
+    incluirCrossmarkPlumX: bool = Field(True, description="Incluir enlaces de Crossmark, PlumX y redes sociales")
+    
+    @validator('nombre_base_pdf')
+    def validar_no_vacio(cls, v):
+        if not v or not v.strip():
+            raise ValueError('El campo no puede estar vacío')
+        return v.strip()
 
 
 class GenerarRequest(BaseModel):
     """Modelo de datos para la petición de generación."""
     editorial: str = Field(..., description="Nombre de la editorial")
-    tipoPublicacion: Optional[str] = Field(None, description="Tipo de publicación (JOURNAL_GENERAL, JOURNAL_AFILIACIONES, HANDBOOKS)")
+    tipoPublicacion: Optional[str] = Field(None, description="Tipo de publicación (JOURNAL_GENERAL, JOURNAL_AFILIACIONES, HANDBOOKS, SOLO_ARTICULOS)")
     revista: Optional[Revista] = Field(None, description="Información de la revista (para Journals)")
     articulos: Optional[List[Articulo]] = Field(None, description="Lista de artículos (para Journals)")
     handbook: Optional[Handbook] = Field(None, description="Información del handbook (para Handbooks)")
     booklet: Optional[Booklet] = Field(None, description="Información del booklet (para Booklets)")
+    soloArticulos: Optional[SoloArticulos] = Field(None, description="Información para solo artículos (para SOLO_ARTICULOS)")
     
     @validator('editorial')
     def validar_editorial(cls, v):
@@ -149,7 +162,7 @@ class GenerarRequest(BaseModel):
     def validar_tipo_publicacion(cls, v):
         if v:
             v = v.upper().strip()
-            tipos_validos = ['JOURNAL_GENERAL', 'JOURNAL_AFILIACIONES', 'HANDBOOKS', 'JOURNAL', 'BOOKLET']
+            tipos_validos = ['JOURNAL_GENERAL', 'JOURNAL_AFILIACIONES', 'HANDBOOKS', 'JOURNAL', 'BOOKLET', 'SOLO_ARTICULOS']
             if v not in tipos_validos:
                 raise ValueError(f"Tipo de publicación inválido. Opciones válidas: {', '.join(tipos_validos)}")
             return v
@@ -251,6 +264,9 @@ async def generar_archivo(request: GenerarRequest):
             datos["handbook"] = request.handbook.dict() if request.handbook else None
         elif request.tipoPublicacion == "BOOKLET":
             datos["booklet"] = request.booklet.dict() if request.booklet else None
+        elif request.tipoPublicacion == "SOLO_ARTICULOS":
+            datos["soloArticulos"] = request.soloArticulos.dict() if request.soloArticulos else None
+            datos["articulos"] = [art.dict() for art in request.articulos] if request.articulos else []
         else:
             datos["revista"] = request.revista.dict() if request.revista else None
             datos["articulos"] = [art.dict() for art in request.articulos] if request.articulos else []

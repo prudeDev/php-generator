@@ -7,6 +7,7 @@ import FormRevista from './components/FormRevista';
 import FormArticulos from './components/FormArticulos';
 import FormHandbook from './components/FormHandbook';
 import FormBooklet from './components/FormBooklet';
+import FormSoloArticulos from './components/FormSoloArticulos';
 import VistaPrevia from './components/VistaPrevia';
 import { generarArchivoPHP } from './services/api';
 
@@ -46,6 +47,12 @@ function App() {
     url_regresar: 'booklets',  // Valor por defecto sin /
     areas: []
   });
+  const [soloArticulos, setSoloArticulos] = useState({
+    nombre_base_pdf: '',
+    ruta_base: '',
+    numero_inicial: 1,  // Valor por defecto
+    incluirCrossmarkPlumX: true  // Checkbox consolidado
+  });
   const [articulos, setArticulos] = useState([]);
   const [codigoPhp, setCodigoPhp] = useState('');
   const [nombreArchivo, setNombreArchivo] = useState('');
@@ -74,11 +81,20 @@ function App() {
   
   const handleConfirmarTipoPublicacion = () => {
     if (tipoPublicacion) {
-      setPasoActual(PASOS.REVISTA);
+      // Si es SOLO_ARTICULOS, ir directo al formulario especial
+      if (tipoPublicacion === 'SOLO_ARTICULOS') {
+        setPasoActual(PASOS.REVISTA); // Usamos REVISTA para el formulario de solo artículos
+      } else {
+        setPasoActual(PASOS.REVISTA);
+      }
     }
   };
   
   const handleContinuarRevista = () => {
+    setPasoActual(PASOS.ARTICULOS);
+  };
+  
+  const handleContinuarSoloArticulos = () => {
     setPasoActual(PASOS.ARTICULOS);
   };
   
@@ -125,6 +141,15 @@ function App() {
       areas: []
     });
     
+    // Resetear soloArticulos
+    setSoloArticulos({
+      nombre_base_pdf: '',
+      ruta_base: '',
+      incluirCrossmark: false,
+      incluirPlumX: false,
+      incluirRedesSociales: false
+    });
+    
     // Resetear artículos
     setArticulos([]);
     
@@ -149,6 +174,9 @@ function App() {
         datos.handbook = handbook;
       } else if (tipoPublicacion === 'BOOKLET') {
         datos.booklet = booklet;
+      } else if (tipoPublicacion === 'SOLO_ARTICULOS') {
+        datos.soloArticulos = soloArticulos;
+        datos.articulos = articulos;
       } else {
         datos.revista = revista;
         datos.articulos = articulos;
@@ -352,7 +380,15 @@ function App() {
             />
           )}
           
-          {pasoActual === PASOS.REVISTA && tipoPublicacion !== 'HANDBOOKS' && tipoPublicacion !== 'BOOKLET' && (
+          {pasoActual === PASOS.REVISTA && tipoPublicacion === 'SOLO_ARTICULOS' && (
+            <FormSoloArticulos
+              soloArticulos={soloArticulos}
+              onChange={setSoloArticulos}
+              onSubmit={handleContinuarSoloArticulos}
+            />
+          )}
+          
+          {pasoActual === PASOS.REVISTA && tipoPublicacion !== 'HANDBOOKS' && tipoPublicacion !== 'BOOKLET' && tipoPublicacion !== 'SOLO_ARTICULOS' && (
             <FormRevista
               revista={revista}
               onChange={setRevista}
@@ -367,7 +403,7 @@ function App() {
               articulos={articulos}
               onChange={setArticulos}
               onContinuar={handleContinuarArticulos}
-              nombreBasePdf={revista.nombre_base_pdf}
+              nombreBasePdf={tipoPublicacion === 'SOLO_ARTICULOS' ? soloArticulos.nombre_base_pdf : revista.nombre_base_pdf}
             />
           )}
           
