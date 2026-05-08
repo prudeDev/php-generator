@@ -19,40 +19,48 @@ const PASOS = {
   VISTA_PREVIA: 5
 };
 
+const REVISTA_INICIAL = {
+  nombre: '',
+  volumen: '',
+  numero: '',
+  año: new Date().getFullYear(),
+  fecha: 'January-December',
+  ruta_base: '',
+  url_regresar: '',
+  nombre_base_pdf: '',
+  incluirCrossmarkPlumX: true
+};
+
+const HANDBOOK_INICIAL = {
+  titulo_handbook: '',
+  numero_tomo: '',
+  nombre_base_archivos: '',
+  articulos: [],
+  incluirCrossmarkPlumX: false
+};
+
+const BOOKLET_INICIAL = {
+  titulo_booklet: '',
+  ruta_base: '',
+  url_regresar: 'booklets',
+  areas: []
+};
+
+const SOLO_ARTICULOS_INICIAL = {
+  nombre_base_pdf: '',
+  ruta_base: '',
+  numero_inicial: 1,
+  incluirCrossmarkPlumX: true
+};
+
 function App() {
   const [pasoActual, setPasoActual] = useState(PASOS.EDITORIAL);
   const [editorial, setEditorial] = useState('');
   const [tipoPublicacion, setTipoPublicacion] = useState('');
-  const [revista, setRevista] = useState({
-    nombre: '',
-    volumen: '',
-    numero: '',
-    año: new Date().getFullYear(),
-    fecha: 'January-December',
-    ruta_base: '',
-    url_regresar: '',
-    nombre_base_pdf: '',
-    incluirCrossmarkPlumX: true
-  });
-  const [handbook, setHandbook] = useState({
-    titulo_handbook: '',
-    numero_tomo: '',
-    nombre_base_archivos: '',
-    articulos: [],
-    incluirCrossmarkPlumX: false
-  });
-  const [booklet, setBooklet] = useState({
-    titulo_booklet: '',
-    ruta_base: '',
-    url_regresar: 'booklets',  // Valor por defecto sin /
-    areas: []
-  });
-  const [soloArticulos, setSoloArticulos] = useState({
-    nombre_base_pdf: '',
-    ruta_base: '',
-    numero_inicial: 1,  // Valor por defecto
-    incluirCrossmarkPlumX: true  // Checkbox consolidado
-  });
+  const [revista, setRevista] = useState(REVISTA_INICIAL);
+  const [handbook, setHandbook] = useState(HANDBOOK_INICIAL);
+  const [booklet, setBooklet] = useState(BOOKLET_INICIAL);
+  const [soloArticulos, setSoloArticulos] = useState(SOLO_ARTICULOS_INICIAL);
   const [articulos, setArticulos] = useState([]);
   const [codigoPhp, setCodigoPhp] = useState('');
   const [nombreArchivo, setNombreArchivo] = useState('');
@@ -81,12 +89,7 @@ function App() {
   
   const handleConfirmarTipoPublicacion = () => {
     if (tipoPublicacion) {
-      // Si es SOLO_ARTICULOS, ir directo al formulario especial
-      if (tipoPublicacion === 'SOLO_ARTICULOS') {
-        setPasoActual(PASOS.REVISTA); // Usamos REVISTA para el formulario de solo artículos
-      } else {
-        setPasoActual(PASOS.REVISTA);
-      }
+      setPasoActual(PASOS.REVISTA);
     }
   };
   
@@ -111,49 +114,11 @@ function App() {
   };
   
   const resetearFormularios = () => {
-    // Resetear revista
-    setRevista({
-      nombre: '',
-      volumen: '',
-      numero: '',
-      año: new Date().getFullYear(),
-      fecha: 'January-December',
-      ruta_base: '',
-      url_regresar: '',
-      nombre_base_pdf: '',
-      incluirCrossmarkPlumX: true
-    });
-    
-    // Resetear handbook
-    setHandbook({
-      titulo_handbook: '',
-      numero_tomo: '',
-      nombre_base_archivos: '',
-      articulos: [],
-      incluirCrossmarkPlumX: false
-    });
-    
-    // Resetear booklet
-    setBooklet({
-      titulo_booklet: '',
-      ruta_base: '',
-      url_regresar: 'booklets',  // Valor por defecto
-      areas: []
-    });
-    
-    // Resetear soloArticulos
-    setSoloArticulos({
-      nombre_base_pdf: '',
-      ruta_base: '',
-      incluirCrossmark: false,
-      incluirPlumX: false,
-      incluirRedesSociales: false
-    });
-    
-    // Resetear artículos
+    setRevista(REVISTA_INICIAL);
+    setHandbook(HANDBOOK_INICIAL);
+    setBooklet(BOOKLET_INICIAL);
+    setSoloArticulos(SOLO_ARTICULOS_INICIAL);
     setArticulos([]);
-    
-    // Resetear código generado
     setCodigoPhp('');
     setNombreArchivo('');
   };
@@ -216,9 +181,6 @@ function App() {
   
   
   const getPorcentajeProgreso = () => {
-    // Para Handbooks: 4 pasos (Editorial, Tipo, Handbook, Vista Previa)
-    // Para Journal ECORFAN: 5 pasos (Editorial, Tipo, Revista, Artículos, Vista Previa)
-    // Para otras editoriales: 4 pasos (Editorial, Revista, Artículos, Vista Previa)
     let totalPasos = 3;
     if (editorial === 'ECORFAN') {
       totalPasos = tipoPublicacion === 'HANDBOOKS' ? 3 : 4;
