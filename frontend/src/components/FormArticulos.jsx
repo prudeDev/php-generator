@@ -11,11 +11,11 @@ export default function FormArticulos({ articulos, onChange, onContinuar, nombre
   });
 
   const { errores, validarCampo, validarFormulario, setError, clearError } = useFormErrors();
-  
+
   const handleChangeArticulo = (e) => {
     const { name, value } = e.target;
     setArticuloActual({ ...articuloActual, [name]: value });
-    
+
     // Validar al escribir y limpiar error si aplica
     validarCampo(name, value);
   };
@@ -71,9 +71,9 @@ export default function FormArticulos({ articulos, onChange, onContinuar, nombre
         ...articuloActual,
         instituciones: articuloActual.instituciones.filter(inst => inst.trim())
       };
-      
+
       onChange([...articulos, nuevoArticulo]);
-      
+
       // Limpiar formulario
       setArticuloActual({
         titulo: '',
@@ -156,7 +156,7 @@ export default function FormArticulos({ articulos, onChange, onContinuar, nombre
               <span>Agregar Institución</span>
             </button>
           </div>
-          
+
           <button
             type="button"
             onClick={agregarArticulo}
