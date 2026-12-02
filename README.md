@@ -208,6 +208,7 @@ php-generator/
 │   │   ├── ecorfan-solo-articulos.js
 │   │   ├── rinoe.js
 │   │   ├── rinoe-booklet.js
+│   │   ├── rinoe-solo-articulos.js
 │   │   └── marvid-booklet.js
 │   └── package.json
 │
@@ -265,6 +266,7 @@ php-generator/
 ### RINOE
 - ✅ Journal
 - ✅ Booklet
+- ✅ Solo Artículos (código HTML)
 
 ### MARVID
 - ✅ Booklet

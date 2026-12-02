@@ -11,6 +11,7 @@ import { generarEcorfanSoloArticulos } from './templates/ecorfan-solo-articulos.
 import { generarRinoe } from './templates/rinoe.js';
 import { generarRinoeBooklet } from './templates/rinoe-booklet.js';
 import { generarRinoeActas } from './templates/rinoe-actas.js';
+import { generarRinoeSoloArticulos } from './templates/rinoe-solo-articulos.js';
 import { generarMarvidBooklet } from './templates/marvid-booklet.js';
 
 /**
@@ -113,6 +114,14 @@ export function generarPhp(datos) {
         throw new Error("Falta el campo 'actas' para Actas");
       }
       return generarRinoeActas(datos);
+    }
+
+    // Si es SOLO ARTÍCULOS
+    if (tipoPublicacion === 'SOLO_ARTICULOS') {
+      if (!datos.soloArticulos || !datos.articulos) {
+        throw new Error("Faltan los campos 'soloArticulos' o 'articulos' para Solo Artículos");
+      }
+      return generarRinoeSoloArticulos(datos);
     }
 
     // Si es JOURNAL o no tiene tipo

@@ -48,6 +48,12 @@ const TIPOS_RINOE = {
     nombre: 'Actas',
     color: 'from-green-500 to-emerald-500',
     icon: FaFileAlt
+  },
+  SOLO_ARTICULOS: {
+    id: 'SOLO_ARTICULOS',
+    nombre: 'Solo Artículos',
+    color: 'from-amber-500 to-orange-500',
+    icon: FaFileCode
   }
 };
 
@@ -84,7 +90,7 @@ export default function SelectTipoPublicacion({
       </p>
 
       <div className={`grid grid-cols-1 ${
-        editorial === 'RINOE' ? 'md:grid-cols-3' :
+        editorial === 'RINOE' ? 'md:grid-cols-2 lg:grid-cols-4' :
         editorial === 'MARVID' ? 'md:grid-cols-1' : 
         'md:grid-cols-2 lg:grid-cols-4'
       } gap-6`}>
