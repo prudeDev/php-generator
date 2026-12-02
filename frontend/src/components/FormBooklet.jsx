@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { FaPlus, FaTrash, FaArrowRight, FaBook } from 'react-icons/fa';
+import useFormErrors from '../hooks/useFormErrors';
+import InputField from './common/InputField';
 
 export default function FormBooklet({ booklet, onChange, onSubmit }) {
   const [areaActual, setAreaActual] = useState({
@@ -14,7 +16,7 @@ export default function FormBooklet({ booklet, onChange, onSubmit }) {
     numero_archivo: ''
   });
 
-  const [errores, setErrores] = useState({});
+  const { errores, validarFormulario, setError, clearError } = useFormErrors();
 
   const handleChangeBooklet = (e) => {
     const { name, value } = e.target;
@@ -32,8 +34,17 @@ export default function FormBooklet({ booklet, onChange, onSubmit }) {
   };
 
   const agregarArticuloAArea = () => {
-    if (!articuloActual.titulo || !articuloActual.autores || !articuloActual.numero_archivo) {
-      setErrores({ articulo: 'Todos los campos del artículo son requeridos' });
+    const esValido = validarFormulario(
+      [
+        { nombre: 'titulo' },
+        { nombre: 'autores' },
+        { nombre: 'numero_archivo' }
+      ],
+      articuloActual
+    );
+
+    if (!esValido) {
+      setError('articulo', 'Todos los campos del artículo son requeridos');
       return;
     }
 
@@ -47,7 +58,7 @@ export default function FormBooklet({ booklet, onChange, onSubmit }) {
       autores: '',
       numero_archivo: ''
     });
-    setErrores({});
+    clearError('articulo');
   };
 
   const eliminarArticuloDeArea = (index) => {
@@ -56,13 +67,22 @@ export default function FormBooklet({ booklet, onChange, onSubmit }) {
   };
 
   const agregarArea = () => {
-    if (!areaActual.nombre || !areaActual.carpeta) {
-      setErrores({ area: 'El nombre y carpeta del área son requeridos' });
+    // Validar nombre y carpeta
+    const esValido = validarFormulario(
+      [
+        { nombre: 'nombre' },
+        { nombre: 'carpeta' }
+      ],
+      areaActual
+    );
+
+    if (!esValido) {
+      setError('area', 'El nombre y carpeta del área son requeridos');
       return;
     }
 
     if (areaActual.articulos.length === 0) {
-      setErrores({ area: 'Debes agregar al menos un artículo al área' });
+      setError('area', 'Debes agregar al menos un artículo al área');
       return;
     }
 
@@ -76,7 +96,7 @@ export default function FormBooklet({ booklet, onChange, onSubmit }) {
       carpeta: '',
       articulos: []
     });
-    setErrores({});
+    clearError('area');
   };
 
   const eliminarArea = (index) => {
@@ -87,16 +107,26 @@ export default function FormBooklet({ booklet, onChange, onSubmit }) {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!booklet.titulo_booklet || !booklet.ruta_base || !booklet.url_regresar) {
-      setErrores({ general: 'Faltan campos obligatorios del booklet' });
+    const esValido = validarFormulario(
+      [
+        { nombre: 'titulo_booklet' },
+        { nombre: 'ruta_base' },
+        { nombre: 'url_regresar' }
+      ],
+      booklet
+    );
+
+    if (!esValido) {
+      setError('general', 'Faltan campos obligatorios del booklet');
       return;
     }
 
     if (!booklet.areas || booklet.areas.length === 0) {
-      setErrores({ general: 'Debes agregar al menos un área con artículos' });
+      setError('general', 'Debes agregar al menos un área con artículos');
       return;
     }
 
+    clearError('general');
     onSubmit();
   };
 
@@ -115,47 +145,11 @@ export default function FormBooklet({ booklet, onChange, onSubmit }) {
           </h3>
 
           <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Título del Booklet *
-              </label>
-              <input
-                type="text"
-                name="titulo_booklet"
-                value={booklet.titulo_booklet}
-                onChange={handleChangeBooklet}
-                className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 transition-all input-glow"
-                placeholder="Ej: Booklet International Conference Science, Technology and Innovation - 2024"
-              />
-            </div>
+            <InputField label="Título del Booklet *" name="titulo_booklet" value={booklet.titulo_booklet} onChange={handleChangeBooklet} placeholder="Ej: Booklet International Conference Science, Technology and Innovation - 2024" />
 
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Ruta Base *
-              </label>
-              <input
-                type="text"
-                name="ruta_base"
-                value={booklet.ruta_base}
-                onChange={handleChangeBooklet}
-                className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 transition-all input-glow"
-                placeholder="Ej: /booklets/International_Conference_Science_Technology_and_Innovation/"
-              />
-            </div>
+            <InputField label="Ruta Base *" name="ruta_base" value={booklet.ruta_base} onChange={handleChangeBooklet} placeholder="Ej: /booklets/International_Conference_Science_Technology_and_Innovation/" />
 
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                URL Regresar (sin /) *
-              </label>
-              <input
-                type="text"
-                name="url_regresar"
-                value={booklet.url_regresar}
-                onChange={handleChangeBooklet}
-                className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 transition-all input-glow"
-                placeholder="Ej: booklets"
-              />
-            </div>
+            <InputField label="URL Regresar (sin /) *" name="url_regresar" value={booklet.url_regresar} onChange={handleChangeBooklet} placeholder="Ej: booklets" />
           </div>
         </div>
 

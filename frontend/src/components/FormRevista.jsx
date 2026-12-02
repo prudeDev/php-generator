@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
-import { FaSave, FaArrowRight } from 'react-icons/fa';
+import { FaArrowRight } from 'react-icons/fa';
+
+import useFormErrors from '../hooks/useFormErrors';
+import InputField from './common/InputField';
 
 export default function FormRevista({ revista, onChange, onSubmit, tipoPublicacion, editorial }) {
-  const [errores, setErrores] = useState({});
+  const { errores, validarCampo, validarFormulario } = useFormErrors();
   
   // Determinar labels según tipo de publicación
   const esAfiliaciones = tipoPublicacion === 'JOURNAL_AFILIACIONES';
@@ -11,48 +13,29 @@ export default function FormRevista({ revista, onChange, onSubmit, tipoPublicaci
     ? 'Ej: Bolivia, Republic of Peru, etc.' 
     : 'Ej: Journal of Information Technologies';
   
-  const validarCampo = (nombre, valor) => {
-    const nuevosErrores = { ...errores };
-    
-    if (!valor || valor.trim() === '') {
-      nuevosErrores[nombre] = 'Este campo es requerido';
-    } else {
-      delete nuevosErrores[nombre];
-    }
-    
-    if (nombre === 'año') {
-      const año = parseInt(valor);
-      if (isNaN(año) || año < 1900 || año > 2100) {
-        nuevosErrores[nombre] = 'Año inválido (1900-2100)';
-      } else {
-        delete nuevosErrores[nombre];
-      }
-    }
-    
-    setErrores(nuevosErrores);
-  };
-  
   const handleChange = (e) => {
     const { name, value } = e.target;
     onChange({ ...revista, [name]: value });
-    validarCampo(name, value);
+    validarCampo(name, value, name === 'año' ? 'anio' : 'texto');
   };
   
   const handleSubmit = (e) => {
     e.preventDefault();
-    
-    // Validar todos los campos
-    const camposRequeridos = ['nombre', 'volumen', 'numero', 'año', 'ruta_base', 'url_regresar', 'nombre_base_pdf'];
-    let hayErrores = false;
-    
-    camposRequeridos.forEach(campo => {
-      if (!revista[campo] || revista[campo].toString().trim() === '') {
-        validarCampo(campo, '');
-        hayErrores = true;
-      }
-    });
-    
-    if (!hayErrores && Object.keys(errores).length === 0) {
+
+    const esValido = validarFormulario(
+      [
+        { nombre: 'nombre' },
+        { nombre: 'volumen' },
+        { nombre: 'numero' },
+        { nombre: 'año', tipo: 'anio' },
+        { nombre: 'ruta_base' },
+        { nombre: 'url_regresar' },
+        { nombre: 'nombre_base_pdf' },
+      ],
+      revista
+    );
+
+    if (esValido) {
       onSubmit();
     }
   };
@@ -64,171 +47,23 @@ export default function FormRevista({ revista, onChange, onSubmit, tipoPublicaci
       </h2>
       
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            {labelNombre}
-          </label>
-          <input
-            type="text"
-            name="nombre"
-            value={revista.nombre}
-            onChange={handleChange}
-            className={`
-              w-full px-4 py-3 rounded-lg border-2 
-              transition-all input-glow
-              ${errores.nombre ? 'border-red-500' : 'border-gray-300'}
-            `}
-            placeholder={placeholderNombre}
-          />
-          {errores.nombre && (
-            <p className="text-red-500 text-sm mt-1">{errores.nombre}</p>
-          )}
-        </div>
+          <InputField label={labelNombre} name="nombre" value={revista.nombre} onChange={handleChange} placeholder={placeholderNombre} error={errores.nombre} />
         
         <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Volumen *
-            </label>
-            <input
-              type="text"
-              name="volumen"
-              value={revista.volumen}
-              onChange={handleChange}
-              className={`
-                w-full px-4 py-3 rounded-lg border-2 
-                transition-all input-glow
-                ${errores.volumen ? 'border-red-500' : 'border-gray-300'}
-              `}
-              placeholder="Ej: 12"
-            />
-            {errores.volumen && (
-              <p className="text-red-500 text-sm mt-1">{errores.volumen}</p>
-            )}
-          </div>
-          
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Número *
-            </label>
-            <input
-              type="text"
-              name="numero"
-              value={revista.numero}
-              onChange={handleChange}
-              className={`
-                w-full px-4 py-3 rounded-lg border-2 
-                transition-all input-glow
-                ${errores.numero ? 'border-red-500' : 'border-gray-300'}
-              `}
-              placeholder="Ej: 32"
-            />
-            {errores.numero && (
-              <p className="text-red-500 text-sm mt-1">{errores.numero}</p>
-            )}
-          </div>
+            <InputField label="Volumen *" name="volumen" value={revista.volumen} onChange={handleChange} placeholder="Ej: 12" error={errores.volumen} />
+            <InputField label="Número *" name="numero" value={revista.numero} onChange={handleChange} placeholder="Ej: 32" error={errores.numero} />
         </div>
         
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            Año *
-          </label>
-          <input
-            type="number"
-            name="año"
-            value={revista.año}
-            onChange={handleChange}
-            className={`
-              w-full px-4 py-3 rounded-lg border-2 
-              transition-all input-glow
-              ${errores.año ? 'border-red-500' : 'border-gray-300'}
-            `}
-            placeholder="Ej: 2025"
-          />
-          {errores.año && (
-            <p className="text-red-500 text-sm mt-1">{errores.año}</p>
-          )}
-        </div>
+          <InputField label="Año *" name="año" value={revista.año} onChange={handleChange} type="number" placeholder="Ej: 2025" error={errores.año} />
         
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            Fecha (Opcional)
-          </label>
-          <input
-            type="text"
-            name="fecha"
-            value={revista.fecha}
-            onChange={handleChange}
-            className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 transition-all input-glow"
-            placeholder="Ej: January-December"
-          />
-        </div>
+          <InputField label="Fecha (Opcional)" name="fecha" value={revista.fecha} onChange={handleChange} placeholder="Ej: January-December" />
         
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            Ruta Base de Artículos *
-          </label>
-          <input
-            type="text"
-            name="ruta_base"
-            value={revista.ruta_base}
-            onChange={handleChange}
-            className={`
-              w-full px-4 py-3 rounded-lg border-2 
-              transition-all input-glow
-              ${errores.ruta_base ? 'border-red-500' : 'border-gray-300'}
-            `}
-            placeholder="Ej: /2025/12/32/"
-          />
-          {errores.ruta_base && (
-            <p className="text-red-500 text-sm mt-1">{errores.ruta_base}</p>
-          )}
-        </div>
+          <InputField label="Ruta Base de Artículos *" name="ruta_base" value={revista.ruta_base} onChange={handleChange} placeholder="Ej: /2025/12/32/" error={errores.ruta_base} />
         
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            URL Botón Regresar *
-          </label>
-          <input
-            type="text"
-            name="url_regresar"
-            value={revista.url_regresar}
-            onChange={handleChange}
-            className={`
-              w-full px-4 py-3 rounded-lg border-2 
-              transition-all input-glow
-              ${errores.url_regresar ? 'border-red-500' : 'border-gray-300'}
-            `}
-            placeholder="Ej: https://ecorfan.org/journals/"
-          />
-          {errores.url_regresar && (
-            <p className="text-red-500 text-sm mt-1">{errores.url_regresar}</p>
-          )}
-        </div>
+          <InputField label="URL Botón Regresar *" name="url_regresar" value={revista.url_regresar} onChange={handleChange} placeholder="Ej: https://ecorfan.org/journals/" error={errores.url_regresar} />
         
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            Nombre Base para PDFs *
-          </label>
-          <input
-            type="text"
-            name="nombre_base_pdf"
-            value={revista.nombre_base_pdf}
-            onChange={handleChange}
-            className={`
-              w-full px-4 py-3 rounded-lg border-2 
-              transition-all input-glow
-              ${errores.nombre_base_pdf ? 'border-red-500' : 'border-gray-300'}
-            `}
-            placeholder="Ej: JIT"
-          />
-          {errores.nombre_base_pdf && (
-            <p className="text-red-500 text-sm mt-1">{errores.nombre_base_pdf}</p>
-          )}
-          <p className="text-xs text-gray-500 mt-1">
-            Los PDFs se generarán como: {revista.nombre_base_pdf || 'XXX'}-01.pdf, {revista.nombre_base_pdf || 'XXX'}-02.pdf, etc.
-          </p>
-        </div>
+          <InputField label="Nombre Base para PDFs *" name="nombre_base_pdf" value={revista.nombre_base_pdf} onChange={handleChange} placeholder="Ej: JIT" error={errores.nombre_base_pdf} />
+          <p className="text-xs text-gray-500 mt-1">Los PDFs se generarán como: {revista.nombre_base_pdf || 'XXX'}-01.pdf, {revista.nombre_base_pdf || 'XXX'}-02.pdf, etc.</p>
         
         {/* Checkbox Crossmark/PlumX Global - Solo para ECORFAN */}
         {editorial === 'ECORFAN' && (

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { FaPlus, FaTrash, FaArrowRight, FaFile } from 'react-icons/fa';
+import useFormErrors from '../hooks/useFormErrors';
+import InputField from './common/InputField';
 
 export default function FormArticulos({ articulos, onChange, onContinuar, nombreBasePdf }) {
   const [articuloActual, setArticuloActual] = useState({
@@ -7,23 +9,26 @@ export default function FormArticulos({ articulos, onChange, onContinuar, nombre
     autores: '',
     instituciones: ['']
   });
-  
-  const [errores, setErrores] = useState({});
+
+  const { errores, validarCampo, validarFormulario, setError, clearError } = useFormErrors();
   
   const handleChangeArticulo = (e) => {
     const { name, value } = e.target;
     setArticuloActual({ ...articuloActual, [name]: value });
     
-    // Limpiar error al escribir
-    if (errores[name]) {
-      setErrores({ ...errores, [name]: null });
-    }
+    // Validar al escribir y limpiar error si aplica
+    validarCampo(name, value);
   };
   
   const handleChangeInstitucion = (index, value) => {
     const nuevasInstituciones = [...articuloActual.instituciones];
     nuevasInstituciones[index] = value;
     setArticuloActual({ ...articuloActual, instituciones: nuevasInstituciones });
+    // Si había error de instituciones y ahora hay al menos una institución válida, limpiar el error
+    const institucionesValidas = nuevasInstituciones.filter(inst => inst.trim());
+    if (errores.instituciones && institucionesValidas.length > 0) {
+      clearError('instituciones');
+    }
   };
   
   const agregarInstitucion = () => {
@@ -41,23 +46,23 @@ export default function FormArticulos({ articulos, onChange, onContinuar, nombre
   };
   
   const validarArticulo = () => {
-    const nuevosErrores = {};
-    
-    if (!articuloActual.titulo.trim()) {
-      nuevosErrores.titulo = 'El título es requerido';
-    }
-    
-    if (!articuloActual.autores.trim()) {
-      nuevosErrores.autores = 'Los autores son requeridos';
-    }
-    
+    // Validar campos con el hook
+    const esValido = validarFormulario(
+      [
+        { nombre: 'titulo' },
+        { nombre: 'autores' }
+      ],
+      articuloActual
+    );
+
+    // Validación específica para instituciones (array)
     const institucionesValidas = articuloActual.instituciones.filter(inst => inst.trim());
     if (institucionesValidas.length === 0) {
-      nuevosErrores.instituciones = 'Debe agregar al menos una institución';
+      setError('instituciones', 'Debe agregar al menos una institución');
+      return false;
     }
-    
-    setErrores(nuevosErrores);
-    return Object.keys(nuevosErrores).length === 0;
+
+    return esValido;
   };
   
   const agregarArticulo = () => {
@@ -75,7 +80,8 @@ export default function FormArticulos({ articulos, onChange, onContinuar, nombre
         autores: '',
         instituciones: ['']
       });
-      setErrores({});
+      // limpiar errores del hook
+      validarFormulario([], {});
     }
   };
   
@@ -109,45 +115,9 @@ export default function FormArticulos({ articulos, onChange, onContinuar, nombre
         </h3>
         
         <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Título del Artículo *
-            </label>
-            <input
-              type="text"
-              name="titulo"
-              value={articuloActual.titulo}
-              onChange={handleChangeArticulo}
-              className={`
-                w-full px-4 py-3 rounded-lg border-2 transition-all input-glow
-                ${errores.titulo ? 'border-red-500' : 'border-gray-300'}
-              `}
-              placeholder="Ej: Information System for degree support"
-            />
-            {errores.titulo && (
-              <p className="text-red-500 text-sm mt-1">{errores.titulo}</p>
-            )}
-          </div>
-          
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Autores (separados por comas) *
-            </label>
-            <input
-              type="text"
-              name="autores"
-              value={articuloActual.autores}
-              onChange={handleChangeArticulo}
-              className={`
-                w-full px-4 py-3 rounded-lg border-2 transition-all input-glow
-                ${errores.autores ? 'border-red-500' : 'border-gray-300'}
-              `}
-              placeholder="Ej: Morales-Piña, Diana, Barrón-Pérez, Sofia"
-            />
-            {errores.autores && (
-              <p className="text-red-500 text-sm mt-1">{errores.autores}</p>
-            )}
-          </div>
+            <InputField label="Título del Artículo *" name="titulo" value={articuloActual.titulo} onChange={handleChangeArticulo} placeholder="Ej: Information System for degree support" error={errores.titulo} />
+
+            <InputField label="Autores (separados por comas) *" name="autores" value={articuloActual.autores} onChange={handleChangeArticulo} placeholder="Ej: Morales-Piña, Diana, Barrón-Pérez, Sofia" error={errores.autores} />
           
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">

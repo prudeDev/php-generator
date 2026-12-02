@@ -1,27 +1,43 @@
 import React, { useState } from 'react';
 import { FaDownload, FaCopy, FaCheckCircle, FaSpinner } from 'react-icons/fa';
 
-export default function VistaPrevia({ codigoPhp, nombreArchivo, onGenerar, cargando }) {
+const descargar = (contenido, nombre) => {
+  const blob = new Blob([contenido], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+export default function VistaPrevia({ codigoPhp: codigoPrincipal, nombreArchivo: nombrePrincipal, archivos = [], onGenerar, cargando }) {
   const [copiado, setCopiado] = useState(false);
-  
+  const [archivoActivo, setArchivoActivo] = useState(0);
+
+  // Algunas publicaciones (ej: Actas) generan varios archivos
+  const listaArchivos = archivos.length > 0
+    ? archivos
+    : [{ filename: nombrePrincipal, content: codigoPrincipal }];
+  const { filename: nombreArchivo, content: codigoPhp } = listaArchivos[archivoActivo] || listaArchivos[0];
+  const multiplesArchivos = listaArchivos.length > 1;
+
   const copiarCodigo = () => {
     navigator.clipboard.writeText(codigoPhp);
     setCopiado(true);
     setTimeout(() => setCopiado(false), 2000);
   };
-  
+
   const descargarArchivo = () => {
-    const blob = new Blob([codigoPhp], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = nombreArchivo;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    descargar(codigoPhp, nombreArchivo);
   };
-  
+
+  const descargarTodos = () => {
+    listaArchivos.forEach(({ filename, content }) => descargar(content, filename));
+  };
+
   const contarLineas = () => {
     return codigoPhp ? codigoPhp.split('\n').length : 0;
   };
@@ -32,7 +48,7 @@ export default function VistaPrevia({ codigoPhp, nombreArchivo, onGenerar, carga
         Vista Previa y Descarga
       </h2>
       
-      {!codigoPhp ? (
+      {!codigoPrincipal ? (
         <div className="text-center">
           <button
             onClick={onGenerar}
@@ -70,14 +86,23 @@ export default function VistaPrevia({ codigoPhp, nombreArchivo, onGenerar, carga
             <div className="flex items-center justify-center space-x-3 mb-2">
               <FaCheckCircle className="text-green-500" size={32} />
               <h3 className="text-2xl font-bold text-green-700">
-                ¡Archivo Generado Exitosamente!
+                {multiplesArchivos ? `¡${listaArchivos.length} Archivos Generados Exitosamente!` : '¡Archivo Generado Exitosamente!'}
               </h3>
             </div>
-            <p className="text-center text-gray-700">
-              <span className="font-mono bg-white px-3 py-1 rounded">
-                {nombreArchivo}
-              </span>
-            </p>
+            <div className="flex flex-wrap justify-center gap-2 text-gray-700">
+              {listaArchivos.map(({ filename }, idx) => (
+                <button
+                  key={filename}
+                  type="button"
+                  onClick={() => setArchivoActivo(idx)}
+                  className={`font-mono px-3 py-1 rounded border-2 ${
+                    idx === archivoActivo ? 'bg-white border-green-500' : 'bg-white/60 border-transparent'
+                  } ${multiplesArchivos ? 'cursor-pointer' : 'cursor-default'}`}
+                >
+                  {filename}
+                </button>
+              ))}
+            </div>
             <p className="text-center text-sm text-gray-600 mt-2">
               {contarLineas()} líneas de código
             </p>
@@ -109,6 +134,16 @@ export default function VistaPrevia({ codigoPhp, nombreArchivo, onGenerar, carga
               <FaDownload />
               <span>Descargar Archivo</span>
             </button>
+
+            {multiplesArchivos && (
+              <button
+                onClick={descargarTodos}
+                className="flex-1 btn-hover bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center space-x-2"
+              >
+                <FaDownload />
+                <span>Descargar Todos ({listaArchivos.length})</span>
+              </button>
+            )}
           </div>
           
           {/* Vista previa del código */}

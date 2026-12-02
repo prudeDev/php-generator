@@ -5,30 +5,26 @@ import { IoLibrary } from "react-icons/io5";
 const EDITORIALES_CONFIG = {
   ECORFAN: {
     nombre: "ECORFAN",
+    descripcion: "Journals, handbooks y solo artículos",
     color: "from-blue-500 to-cyan-500",
-    bgColor: "bg-blue-50",
-    borderColor: "border-blue-500",
     icon: FaNewspaper,
   },
   RINOE: {
     nombre: "RINOE",
+    descripcion: "Journals y booklets",
     color: "from-green-500 to-emerald-500",
-    bgColor: "bg-green-50",
-    borderColor: "border-green-500",
     icon: IoLibrary,
   },
   PIREQA: {
     nombre: "PIREQA",
+    descripcion: "Generador de journals",
     color: "from-purple-500 to-violet-500",
-    bgColor: "bg-purple-50",
-    borderColor: "border-purple-500",
     icon: FaNewspaper,
   },
   MARVID: {
     nombre: "MARVID",
+    descripcion: "Booklets",
     color: "from-orange-500 to-amber-500",
-    bgColor: "bg-orange-50",
-    borderColor: "border-orange-500",
     icon: FaNewspaper,
   },
 };
@@ -77,12 +73,7 @@ export default function SelectEditorial({
                     <h3 className="text-2xl font-bold text-gray-800">
                       {config.nombre}
                     </h3>
-                    <p className="text-sm text-gray-600">
-                      {key === "ECORFAN"}
-                      {key === "RINOE"}
-                      {key === "PIREQA"}
-                      {key === "MAVERIK"}
-                    </p>
+                    <p className="text-sm text-gray-600">{config.descripcion}</p>
                   </div>
                 </div>
 

@@ -22,7 +22,15 @@ const PORT = 8001;
 
 // Middlewares
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://localhost:3000'],
+  // Vite puede arrancar en un puerto distinto al 5173 si ese esta ocupado,
+  // asi que se acepta cualquier puerto de localhost/127.0.0.1 en desarrollo.
+  origin: (origin, callback) => {
+    if (!origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error(`Origen no permitido por CORS: ${origin}`));
+    }
+  },
   credentials: true
 }));
 app.use(express.json({ limit: '10mb' }));
@@ -106,11 +114,13 @@ app.post('/api/generate', async (req, res) => {
     }
     
     // Generar código PHP
-    const { codigo, nombreArchivo } = generarPhp(datos);
-    
-    // Guardar archivo en la carpeta correspondiente
+    const { codigo, nombreArchivo, archivos = [{ nombreArchivo, codigo }] } = generarPhp(datos);
+
+    // Guardar archivo(s) en la carpeta correspondiente
+    for (const archivo of archivos) {
+      await writeFile(join(OUTPUT_DIR, datos.editorial, archivo.nombreArchivo), archivo.codigo, 'utf-8');
+    }
     const rutaArchivo = join(OUTPUT_DIR, datos.editorial, nombreArchivo);
-    await writeFile(rutaArchivo, codigo, 'utf-8');
     
     // Determinar total de artículos
     let totalArticulos = 0;
@@ -119,6 +129,8 @@ app.post('/api/generate', async (req, res) => {
     } else if (datos.tipoPublicacion === 'BOOKLET' && datos.booklet) {
       totalArticulos = datos.booklet.areas?.reduce((sum, area) => 
         sum + (area.articulos?.length || 0), 0) || 0;
+    } else if (datos.tipoPublicacion === 'ACTAS' && datos.actas) {
+      totalArticulos = datos.actas.articulos?.length || 0;
     } else if (datos.articulos) {
       totalArticulos = datos.articulos.length;
     }
@@ -130,7 +142,8 @@ app.post('/api/generate', async (req, res) => {
       filepath: rutaArchivo,
       editorial: datos.editorial,
       total_articulos: totalArticulos,
-      content: codigo
+      content: codigo,
+      archivos: archivos.map(a => ({ filename: a.nombreArchivo, content: a.codigo }))
     });
     
   } catch (error) {

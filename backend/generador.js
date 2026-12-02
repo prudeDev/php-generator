@@ -10,6 +10,7 @@ import { generarEcorfanJournalAfiliaciones } from './templates/ecorfan-journal-a
 import { generarEcorfanSoloArticulos } from './templates/ecorfan-solo-articulos.js';
 import { generarRinoe } from './templates/rinoe.js';
 import { generarRinoeBooklet } from './templates/rinoe-booklet.js';
+import { generarRinoeActas } from './templates/rinoe-actas.js';
 import { generarMarvidBooklet } from './templates/marvid-booklet.js';
 
 /**
@@ -105,7 +106,15 @@ export function generarPhp(datos) {
       }
       return generarRinoeBooklet(datos);
     }
-    
+
+    // Si es ACTAS
+    if (tipoPublicacion === 'ACTAS') {
+      if (!datos.actas) {
+        throw new Error("Falta el campo 'actas' para Actas");
+      }
+      return generarRinoeActas(datos);
+    }
+
     // Si es JOURNAL o no tiene tipo
     if (!datos.revista || !datos.articulos) {
       throw new Error("Faltan los campos 'revista' o 'articulos' para RINOE Journal");
