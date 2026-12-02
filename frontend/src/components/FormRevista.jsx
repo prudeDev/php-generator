@@ -1,6 +1,7 @@
 import { FaArrowRight } from 'react-icons/fa';
 
 import useFormErrors from '../hooks/useFormErrors';
+import InputField from './common/InputField';
 
 export default function FormRevista({ revista, onChange, onSubmit, tipoPublicacion, editorial }) {
   const { errores, validarCampo, validarFormulario } = useFormErrors();

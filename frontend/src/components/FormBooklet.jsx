@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FaPlus, FaTrash, FaArrowRight, FaBook } from 'react-icons/fa';
 import useFormErrors from '../hooks/useFormErrors';
+import InputField from './common/InputField';
 
 export default function FormBooklet({ booklet, onChange, onSubmit }) {
   const [areaActual, setAreaActual] = useState({

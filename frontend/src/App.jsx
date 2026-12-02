@@ -8,6 +8,7 @@ import FormArticulos from './components/FormArticulos';
 import FormHandbook from './components/FormHandbook';
 import FormBooklet from './components/FormBooklet';
 import FormSoloArticulos from './components/FormSoloArticulos';
+import FormActas from './components/FormActas';
 import VistaPrevia from './components/VistaPrevia';
 import { generarArchivoPHP } from './services/api';
 
@@ -46,6 +47,12 @@ const BOOKLET_INICIAL = {
   areas: []
 };
 
+const ACTAS_INICIAL = {
+  titulo: '',
+  pdf_issue: 'Pagina legal.pdf',
+  articulos: []
+};
+
 const SOLO_ARTICULOS_INICIAL = {
   nombre_base_pdf: '',
   ruta_base: '',
@@ -61,9 +68,11 @@ function App() {
   const [handbook, setHandbook] = useState(HANDBOOK_INICIAL);
   const [booklet, setBooklet] = useState(BOOKLET_INICIAL);
   const [soloArticulos, setSoloArticulos] = useState(SOLO_ARTICULOS_INICIAL);
+  const [actas, setActas] = useState(ACTAS_INICIAL);
   const [articulos, setArticulos] = useState([]);
   const [codigoPhp, setCodigoPhp] = useState('');
   const [nombreArchivo, setNombreArchivo] = useState('');
+  const [archivos, setArchivos] = useState([]);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
   
@@ -112,15 +121,21 @@ function App() {
   const handleContinuarBooklet = () => {
     setPasoActual(PASOS.VISTA_PREVIA);
   };
+
+  const handleContinuarActas = () => {
+    setPasoActual(PASOS.VISTA_PREVIA);
+  };
   
   const resetearFormularios = () => {
     setRevista(REVISTA_INICIAL);
     setHandbook(HANDBOOK_INICIAL);
     setBooklet(BOOKLET_INICIAL);
     setSoloArticulos(SOLO_ARTICULOS_INICIAL);
+    setActas(ACTAS_INICIAL);
     setArticulos([]);
     setCodigoPhp('');
     setNombreArchivo('');
+    setArchivos([]);
   };
   
   const handleGenerarArchivo = async () => {
@@ -139,6 +154,8 @@ function App() {
         datos.handbook = handbook;
       } else if (tipoPublicacion === 'BOOKLET') {
         datos.booklet = booklet;
+      } else if (tipoPublicacion === 'ACTAS') {
+        datos.actas = actas;
       } else if (tipoPublicacion === 'SOLO_ARTICULOS') {
         datos.soloArticulos = soloArticulos;
         datos.articulos = articulos;
@@ -152,6 +169,7 @@ function App() {
       if (response.success) {
         setCodigoPhp(response.content);
         setNombreArchivo(response.filename);
+        setArchivos(response.archivos || []);
       } else {
         setError('Error al generar el archivo');
       }
@@ -342,6 +360,14 @@ function App() {
             />
           )}
           
+          {pasoActual === PASOS.REVISTA && tipoPublicacion === 'ACTAS' && (
+            <FormActas
+              actas={actas}
+              onChange={setActas}
+              onSubmit={handleContinuarActas}
+            />
+          )}
+
           {pasoActual === PASOS.REVISTA && tipoPublicacion === 'SOLO_ARTICULOS' && (
             <FormSoloArticulos
               soloArticulos={soloArticulos}
@@ -350,7 +376,7 @@ function App() {
             />
           )}
           
-          {pasoActual === PASOS.REVISTA && tipoPublicacion !== 'HANDBOOKS' && tipoPublicacion !== 'BOOKLET' && tipoPublicacion !== 'SOLO_ARTICULOS' && (
+          {pasoActual === PASOS.REVISTA && tipoPublicacion !== 'HANDBOOKS' && tipoPublicacion !== 'BOOKLET' && tipoPublicacion !== 'ACTAS' && tipoPublicacion !== 'SOLO_ARTICULOS' && (
             <FormRevista
               revista={revista}
               onChange={setRevista}
@@ -373,6 +399,7 @@ function App() {
             <VistaPrevia
               codigoPhp={codigoPhp}
               nombreArchivo={nombreArchivo}
+              archivos={archivos}
               onGenerar={handleGenerarArchivo}
               cargando={cargando}
             />
